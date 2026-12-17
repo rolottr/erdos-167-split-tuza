@@ -1,0 +1,171 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tb}{\tau_{\mathrm{bip}}}
+\newcommand{\nut}{\nu_3}
+\newcommand{\taut}{\tau_3}
+
+\title{Tuza's conjecture for split graphs with clique part of size at most 11\\[0.3em]
+\large A computer-assisted partial result with a Lean-verified reduction}
+\author{Nicolas Fernando Martini\\ \small\texttt{nmartini.dev@gmail.com}}
+\date{17 December 2026, version 1.0.0}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tuza's conjecture (Erd\H{o}s Problem \#167) states that $\taut(G) \le 2\nut(G)$ for every graph $G$. We show that it holds for every finite graph whose vertex set splits into a clique $K$ with $|K| \le 11$ and an independent set of any size, in particular for every split graph of clique number at most 11. The proof reduces the statement to a property of dense graphs on $|K|$ vertices, which we call DBTL. The reduction is checked in Lean~4 with Mathlib. DBTL was then checked exhaustively on all dense graphs with at most 11 vertices by three computer programs. This second step is not formally verified. The result is computer-assisted, and the conjecture remains open for split graphs in general.
+\end{abstract}
+
+\section{Introduction}
+
+For a finite simple graph $G$, let $\nut(G)$ be the largest number of pairwise edge-disjoint triangles of $G$ and $\taut(G)$ the smallest number of edges of $G$ meeting every triangle. Tuza asked whether $\taut(G) \le 2\nut(G)$ for every graph~$G$, and the question appears as Problem \#167 in the Erd\H{o}s problem collection~\cite{erdosproblems}. The bound $3\nut$ is trivial, $K_4$ shows that the factor $2$ is best possible, and the best general bound we know of is $\taut \le (165/59)\nut$~\cite{wang}.
+
+A graph is a \emph{split graph} if its vertex set is the disjoint union of a clique $K$ and an independent set $I$. We call $(K, I)$ a split partition. Split graphs are chordal, and Tuza's conjecture is open for them in general~\cite{chahua-cochain,mathworld}. Botler, Fernandes and Guti\'errez~\cite{bfg} proved the conjecture for graphs of treewidth at most $6$, hence for every $K_8$-free chordal graph, and so for every split graph of clique number at most~$7$. Other partial results on split graphs are discussed in Section~\ref{sec:prior}.
+
+\begin{theorem}[computer-assisted]\label{thm:main}
+Let $G$ be a finite graph with a split partition $(K, I)$ such that $|K| \le 11$. Then $\taut(G) \le 2\nut(G)$.
+\end{theorem}
+
+\begin{corollary}
+Every split graph of clique number at most $11$ satisfies $\taut(G) \le 2\nut(G)$.
+\end{corollary}
+
+\begin{proof}
+A split graph has a split partition in which $K$ is a maximum clique: if a vertex of $I$ is adjacent to every vertex of $K$, move it into $K$. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+As far as we found on 17 December 2026, the statement of Theorem~\ref{thm:main} is new for $9 \le |K| \le 11$. For $|K| \le 8$ the result was reported earlier by Uyar~\cite{uyar} (Zenodo, not peer reviewed), and our computation gives an independent confirmation of that range by a different method. A literature search cannot prove that no earlier result exists. We make no claim that the method of proof is new (see Section~\ref{sec:prior}).
+
+\section{The dense bipartite-Tuza lemma}
+
+For a finite graph $H$ and a set $A \subseteq V(H)$, an edge of $H$ is \emph{monochromatic} for $A$ if both its ends lie in $A$ or both lie outside $A$. Let $\tb(H)$ be the minimum over all $A$ of the number of monochromatic edges, that is, the number of edges of $H$ minus the size of a maximum cut. It is the fewest edges whose deletion makes $H$ bipartite.
+
+\begin{definition}
+A graph $H$ on $n$ vertices is \emph{dense} if $2|E(H)| > \binom{n}{2}$. It \emph{satisfies DBTL} if there are a set $A \subseteq V(H)$ and a family $P$ of pairwise edge-disjoint triangles of $H$ such that at most $2|P|$ edges of $H$ are monochromatic for $A$, that is, if $\tb(H) \le 2\nut(H)$. We write DBTL$(n)$ for the statement that every dense graph on $n$ vertices satisfies DBTL.
+\end{definition}
+
+The equivalence of the two forms holds because $A$ and $P$ can be chosen independently. Since a bipartite graph has no triangle, $\taut(H) \le \tb(H)$, so DBTL$(n)$ implies Tuza's inequality for every dense graph on $n$ vertices. We make no claim of novelty for that consequence.
+
+\section{The reduction}
+
+The following theorem is \texttt{split\_graph\_tuza\_of\_dbtl} in the accompanying Lean development. Its proof below is the argument of the Lean proof, written out.
+
+\begin{lemma}[K\H{o}nig]\label{lem:konig}
+In a bipartite graph the largest matching and the smallest vertex cover have the same size.
+\end{lemma}
+
+The Lean development proves Lemma~\ref{lem:konig} from Hall's theorem, as the theorem
+\begin{center}\texttt{bipartite\_konig\_cover\_and\_matching}.\end{center}
+
+\begin{theorem}[Lean-verified]\label{thm:reduction}
+Let $G$ be a finite graph with a split partition $(K, I)$. If every dense graph on the vertex set $K$ satisfies DBTL, then $\taut(G) \le 2\nut(G)$.
+\end{theorem}
+
+\begin{proof}
+Let $k \ge \nut(G)$. Since $I$ is independent, every triangle of $G$ either lies in $K$ or is $\{w, u, v\}$ with $w \in I$ and $u, v \in N(w) \cap K$. We call the latter \emph{cross triangles}. In particular every triangle has an edge inside $K$.
+
+\emph{Step 1.} For each $w \in I$ choose a matching $f_w$ among the pairs of vertices of $N(w) \cap K$, such that the sets $f_w$ ($w \in I$) are pairwise disjoint and $s = \sum_{w} |f_w|$ is as large as possible. The cross triangles $\{w, u, v\}$ with $uv \in f_w$ are pairwise edge-disjoint: two of them with the same $w$ use disjoint pairs $uv$, hence different edges at $w$, and two with different $w$ share no edge at $I$ and use different pairs. Call this packing $P_{\mathrm{out}}$, and let $M = \bigcup_w f_w$, a set of $s$ edges inside~$K$.
+
+\emph{Step 2.} If $2s \ge \binom{|K|}{2}$, delete every edge inside $K$. These are at most $2s \le 2|P_{\mathrm{out}}| \le 2k$ edges, and no triangle survives.
+
+\emph{Step 3.} Otherwise let $H$ be the graph on $K$ whose edges are the pairs of $K$ not in $M$. It has $\binom{|K|}{2} - s > \frac12\binom{|K|}{2}$ edges, so it is dense, and by hypothesis there are $A \subseteq K$ and an edge-disjoint family $P_{\mathrm{in}}$ of triangles of $H$ such that at most $2|P_{\mathrm{in}}|$ edges of $H$ are monochromatic for $A$. A triangle $t \in P_{\mathrm{in}}$ and a triangle $\{w, u, v\} \in P_{\mathrm{out}}$ share at most one vertex: $w \notin t$, and if $u, v \in t$ then $uv$ would be an edge of $H$, but $uv \in M$. Triangles within each family share at most one vertex as well, so $P_{\mathrm{out}} \cup P_{\mathrm{in}}$ is an edge-disjoint family of triangles of $G$ and $s + |P_{\mathrm{in}}| \le k$. Delete the edges of $M$ and the monochromatic edges of $H$. The remaining edges inside $K$ all join $A$ to $K \setminus A$, so no triangle inside $K$ survives.
+
+\emph{Step 4.} Fix $w \in I$. The remaining edges inside $N(w) \cap K$ form a bipartite graph $B_w$ with sides $N(w) \cap A$ and $N(w) \setminus A$. Suppose $B_w$ had a matching $f'$ with $|f'| > |f_w|$. Its edges are pairs of $N(w) \cap K$ not in $M$, so replacing $f_w$ by $f'$ keeps the sets pairwise disjoint and increases $s$, against the choice in Step~1. So the matching number of $B_w$ is at most $|f_w|$, and by Lemma~\ref{lem:konig} $B_w$ has a vertex cover $U_w$ with $|U_w| \le |f_w|$. Delete the edges $wu$ for $u \in U_w$. A cross triangle $\{w, u, v\}$ that survives Steps 3 and 4 would have $uv$ an edge of $B_w$ and $u, v \notin U_w$, which is impossible.
+
+\emph{Step 5.} In total at most $s + 2|P_{\mathrm{in}}| + \sum_w |f_w| = 2(s + |P_{\mathrm{in}}|) \le 2k$ edges were deleted, and the result is triangle-free. Taking $k = \nut(G)$ gives the claim.
+\end{proof}
+
+\begin{remark}
+Within this proof every dense graph on $K$ is needed. For a set $M$ of fewer than $\frac12\binom{|K|}{2}$ pairs of $K$, give each pair $uv \in M$ its own vertex of $I$ adjacent to exactly $u$ and~$v$. Then $M$ is the set of Step~1 and $H$ is the complement of $M$ in $K$, an arbitrary dense graph.
+\end{remark}
+
+In Lean the hypothesis of Theorem~\ref{thm:reduction} quantifies over all graphs on the subtype of vertices of $K$, the density condition is the strict inequality $\binom{|K|}{2} < 2|E(H)|$, and the conclusion is the statement of Tuza's conjecture for $G$ in the form of the formal-conjectures project~\cite{formalconj}: if every edge-disjoint triangle packing of $G$ has at most $k$ triangles, then $G$ can be made triangle-free by deleting at most $2k$ edges. The definitions used in the conclusion have the same text as those of formal-conjectures. This was checked by comparing the text, not by a Lean proof. All theorems depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The same development proves DBTL$(n)$ for $n \le 6$ without enumeration, and hence Theorem~\ref{thm:main} for $|K| \le 6$ entirely in Lean. That case is already implied by~\cite{bfg}.
+
+\section{The computation}
+
+Theorem~\ref{thm:main} follows from Theorem~\ref{thm:reduction} and DBTL$(n)$ for $n \le 11$, because DBTL is invariant under isomorphism: an isomorphism $\varphi\colon H \to H'$ maps the monochromatic edges of $A$ to those of $\varphi(A)$ and triangle packings to triangle packings of the same size. It is therefore enough to check one graph in each isomorphism class of dense graphs on $n$ vertices. This step, and the computation itself, are not formalised in Lean.
+
+The classes were generated by \texttt{geng} from nauty~2.8.9~\cite{nauty}, with the dense edge range where possible. Three programs then decided DBTL for every generated graph. Each computes $\tb$ exactly over all $2^{n-1}$ bipartitions and decides by an exact search whether $\lceil \tb/2 \rceil$ edge-disjoint triangles exist.
+\begin{enumerate}
+\item A program written by Claude Opus~5.5 reads \texttt{geng}'s graph6 output, walks the bipartitions in Gray-code order, and branches on the edge in the fewest live triangles. On all $1{,}249$ graphs with $3$ to $7$ vertices it agrees graph by graph with a slow brute force in Python.
+\item A program written by Codex (GPT-6) without access to the first is compiled into \texttt{geng} as its output procedure and uses precomputed masks of monochromatic pairs.
+\item A program written by Codex (GPT-6) with access to the first program's Python reference, summary and Lean bridge (so not blind, and from the same model family as the second) computes $\nut$ exactly from a degree-parity bound.
+\end{enumerate}
+The first two programs pass planted-violation tests: sparse graphs such as $C_5$ ($\tb = 1$, $\nut = 0$) are reported as violations, and the second, with the factor $2$ replaced by $1$, reports $K_4$. Table~\ref{tab:counts} gives the counts. All three programs agree on every entry they compute. The numbers of all graphs and of dense graphs also agree with the values computed from OEIS A000088 and A008406~\cite{oeis88,oeis8406}, which do not depend on nauty.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & all graphs & dense graphs & violations & $\tb = 2\nut > 0$ & $\tb = \nut = 0$\\
+\midrule
+1 & 1 & 0 & 0 & 0 & 0\\
+2 & 2 & 1 & 0 & 0 & 1\\
+3 & 4 & 2 & 0 & 0 & 1\\
+4 & 11 & 4 & 0 & 1 & 1\\
+5 & 34 & 14 & 0 & 3 & 1\\
+6 & 156 & 78 & 0 & 8 & 3\\
+7 & 1{,}044 & 522 & 0 & 12 & 2\\
+8 & 12{,}346 & 5{,}350 & 0 & 7 & 3\\
+9 & 274{,}668 & 120{,}314 & 0 & 6 & 2\\
+10 & 12{,}005{,}168 & 6{,}002{,}584 & 0 & 10 & 6\\
+11 & 1{,}018{,}997{,}864 & 509{,}498{,}932 & 0 & 5 & 6\\
+\bottomrule
+\end{tabular}
+\caption{Isomorphism classes of graphs on $n$ vertices. The last two columns count the dense graphs where DBTL holds with equality. At $n = 11$ only the dense range was generated, and the number of all graphs is the OEIS value.}
+\label{tab:counts}
+\end{table}
+
+An earlier summary of the first program printed zero equality cases at $n = 11$. That run had been made without the option that computes equality cases, so the zeros were not counts. Rerun with that option, the first program finds the $11$ equality cases of Table~\ref{tab:counts}, and the five with $\nut > 0$ are the same five isomorphism classes in all three programs. All five have $\tb = 8$ and $\nut = 4$. The repository also contains, for each of the $52$ dense graphs with $\tb = 2\nut > 0$ on at most $11$ vertices, a cut, a packing and a triangle cover, with a verifier that recomputes the optima. These witnesses check the listed equality cases only. That there are no violations is a result of the enumeration.
+
+At $n = 11$ the runs took between about 1 and 15 minutes of wall time on four cores of a shared server, depending on the program. A separate validation of this release recomputed DBTL with its own program, without \texttt{geng}, up to $n = 8$. For $n = 9, 10, 11$ the evidence is the agreement of the three programs, which share \texttt{geng} as a dependency.
+
+\section{Prior work}\label{sec:prior}
+
+Botler, Fernandes and Guti\'errez~\cite{bfg} cover split graphs of clique number at most $7$, which includes every split partition with $|K| \le 6$ but not $|K| = 7$ with clique number $8$. Bonamy et al.~\cite{threshold} prove the conjecture for threshold graphs, the split graphs that are also cographs. Chahua and Guti\'errez~\cite{chahua-dense} prove it for split graphs on $n$ vertices with minimum degree at least $3n/5$. For $|K| = 8$, Zeng~\cite{zeng} (a preprint, not peer reviewed) treats split graphs whose triangle-active vertices of $I$ have at most two distinct neighbourhoods in $K$, and the \'Epi report~\cite{epi} (not peer reviewed) at most three. The repository \texttt{tuza-two-types}~\cite{twotypes} gives a Lean proof, not independently reviewed, for at most two such neighbourhood types and any $|K|$. Traverso Gianini~\cite{traverso} treats split graphs whose clique part exceeds a tower-type bound. Uyar~\cite{uyar} (a Zenodo preprint, not peer reviewed) reports a Lean~4 proof, computer-assisted at $|K| = 8$ through a Lean-checked certificate generated by a program, of the inequality for every split graph with $|K| \le 8$ and any neighbourhoods, together with an exact kernelization of split graphs by K\H{o}nig duality. MathWorld~\cite{mathworld} surveys most of these results. None of them contains Theorem~\ref{thm:main} for $9 \le |K| \le 11$.
+
+The abstract of Zeng's preprint mentions a maximum-cut criterion that settles part of the case $|K| = 8$, and Traverso Gianini's abstract a ``residual cut implication''. We could not read either in full, and they may be related to Theorem~\ref{thm:reduction}. Results for other classes, such as graphs with many edges~\cite{liuzeng} or bounded maximum degree~\cite{gupta,kandasamy}, do not contain split graphs with small clique part and large independent part.
+
+\section{Limitations and provenance}
+
+We do not claim Tuza's conjecture in general, or Theorem~\ref{thm:main} for split partitions with $|K| \ge 12$. A check of DBTL$(12)$ is running and is not part of this note. We do not claim a formal proof of the computation or of the isomorphism step, or DBTL$(n)$ for every $n$.
+
+The Lean development, the three programs and this note were produced with AI assistance. The Lean files were written by AI agents using Gemini and Codex models, the programs by Claude Opus~5.5 and Codex (GPT-6) as described above, and the note and the repository by Claude Opus~5.5. No independent human review is recorded. The Lean source, the programs, their recorded outputs and a verification script are at \url{https://github.com/rolottr/erdos-167-split-tuza}.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{erdosproblems} T.~F. Bloom, Erd\H{o}s Problem \#167, \url{https://www.erdosproblems.com/167}.
+\bibitem{bfg} F.~Botler, C.~G. Fernandes, J.~Guti\'errez, On Tuza's conjecture for triangulations and graphs with small treewidth, \emph{Discrete Math.} 344(4) (2021) 112281, \url{https://doi.org/10.1016/j.disc.2020.112281}, \url{https://arxiv.org/abs/2002.07925}.
+\bibitem{threshold} M.~Bonamy, \L.~Bo\.zyk, A.~Grzesik, M.~Hatzel, T.~Masa\v{r}\'ik, J.~Novotn\'a, K.~Okrasa, Tuza's conjecture for threshold graphs, \emph{Discrete Math. Theor. Comput. Sci.} 24(1) (2022), \url{https://arxiv.org/abs/2105.09871}.
+\bibitem{chahua-dense} L.~Chahua, J.~Guti\'errez, On Tuza's conjecture in dense graphs, \emph{Discrete Appl. Math.} 377 (2025) 225--233, \url{https://doi.org/10.1016/j.dam.2025.06.049}, \url{https://arxiv.org/abs/2405.11409}.
+\bibitem{chahua-cochain} L.~Chahua, J.~Guti\'errez, On Tuza's conjecture in co-chain graphs, \url{https://arxiv.org/abs/2211.07766}.
+\bibitem{zeng} Z.~Zeng, Tuza's conjecture for split graphs with an eight-vertex clique part and two neighborhood types, Preprints.org (2026), \url{https://doi.org/10.20944/preprints202608.1304.v1}.
+\bibitem{epi} Y.~Huang et al., \'Epi: towards a persistent, self-improving agent for autonomous research, technical report (2026), \url{https://arxiv.org/abs/2610.24944}.
+\bibitem{uyar} A.~Uyar, Tuza's conjecture for all $K_9$-free split graphs, exact K\H{o}nig kernelization, and all-order degree-three split graphs in Lean~4, Zenodo preprint (2026), \url{https://doi.org/10.5281/zenodo.24765086}.
+\bibitem{twotypes} MathIsEvenEasier, Tuza's conjecture for split graphs with two neighborhood types (2026), \url{https://github.com/MathIsEvenEasier/tuza-two-types}.
+\bibitem{traverso} J.~P. Traverso Gianini, Tuza's conjecture for split graphs with a sufficiently large clique part, Palomar Registry (2026), \url{https://data.palomar-registry.org/entries/PALOMAR-2026-12-04-000062-v1.json}.
+\bibitem{mathworld} E.~W. Weisstein (ed.), Tuza's conjecture, MathWorld, \url{https://mathworld.wolfram.com/TuzasConjecture.html}.
+\bibitem{liuzeng} Z.~Liu, Q.~Zeng, Tuza's conjecture under an edge-count condition, preprint (2026), \url{https://arxiv.org/abs/2610.15539}.
+\bibitem{gupta} A.~Gupta, Tuza's conjecture for graphs of maximum degree at most seven, preprint (2026), \url{https://arxiv.org/abs/2608.06538}.
+\bibitem{kandasamy} A.~Kandasamy, Tuza's conjecture for graphs of maximum degree at most 10, preprint (2026), \url{https://arxiv.org/abs/2610.15269}.
+\bibitem{wang} S.~Wang, A bound below 2.8 for Tuza's conjecture, preprint (2026), \url{https://arxiv.org/abs/2609.13831}.
+\bibitem{formalconj} Google DeepMind, formal-conjectures, \url{https://github.com/google-deepmind/formal-conjectures}.
+\bibitem{nauty} B.~D. McKay, A.~Piperno, Practical graph isomorphism, II, \emph{J. Symbolic Comput.} 60 (2014) 94--112, \url{https://pallini.di.uniroma1.it}.
+\bibitem{oeis88} OEIS Foundation, Sequence A000088, \url{https://oeis.org/A000088}.
+\bibitem{oeis8406} OEIS Foundation, Sequence A008406, \url{https://oeis.org/A008406}.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,10 @@
+>A ./check -d0D2 n=3 e=0-3
+generated=4 dense=2 positive_tight=0 zero_tight=3 violations=0 cpu_seconds=0.00
+>A ./check -d0D3 n=4 e=0-6
+generated=11 dense=4 positive_tight=1 zero_tight=7 violations=0 cpu_seconds=0.00
+>A ./check -d0D4 n=5 e=0-10
+generated=34 dense=14 positive_tight=3 zero_tight=13 violations=1 cpu_seconds=0.00
+>A ./check -d0D5 n=6 e=0-15
+generated=156 dense=78 positive_tight=11 zero_tight=35 violations=3 cpu_seconds=0.00
+>A ./check -d0D6 n=7 e=0-21
+generated=1044 dense=522 positive_tight=56 zero_tight=88 violations=19 cpu_seconds=0.00

@@ -1,0 +1,34 @@
+>A ./check -d0D0 n=1 e=0
+>Z 1 graphs generated in 0.00 sec
+generated=1 dense=0 positive_tight=0 zero_tight=0 violations=0 cpu_seconds=0.00
+>A ./check -d0D1 n=2 e=0-1
+>Z 2 graphs generated in 0.00 sec
+generated=2 dense=1 positive_tight=0 zero_tight=1 violations=0 cpu_seconds=0.00
+>A ./check -d0D2 n=3 e=0-3
+>Z 4 graphs generated in 0.00 sec
+generated=4 dense=2 positive_tight=0 zero_tight=1 violations=0 cpu_seconds=0.00
+>A ./check -d0D3 n=4 e=0-6
+>Z 11 graphs generated in 0.00 sec
+generated=11 dense=4 positive_tight=1 zero_tight=1 violations=0 cpu_seconds=0.00
+>A ./check -d0D4 n=5 e=0-10
+>Z 34 graphs generated in 0.00 sec
+generated=34 dense=14 positive_tight=3 zero_tight=1 violations=0 cpu_seconds=0.00
+>A ./check -d0D5 n=6 e=0-15
+>Z 156 graphs generated in 0.00 sec
+generated=156 dense=78 positive_tight=8 zero_tight=3 violations=0 cpu_seconds=0.00
+>A ./check -d0D6 n=7 e=0-21
+>Z 1044 graphs generated in 0.00 sec
+generated=1044 dense=522 positive_tight=12 zero_tight=2 violations=0 cpu_seconds=0.00
+>A ./check -d0D7 n=8 e=0-28
+>Z 12346 graphs generated in 0.01 sec
+generated=12346 dense=5350 positive_tight=7 zero_tight=3 violations=0 cpu_seconds=0.01
+>A ./check -d0D8 n=9 e=0-36
+>Z 274668 graphs generated in 0.13 sec
+generated=274668 dense=120314 positive_tight=6 zero_tight=2 violations=0 cpu_seconds=0.13
+>A ./check -d0D9 n=10 e=0-45
+>Z 12005168 graphs generated in 4.16 sec
+generated=12005168 dense=6002584 positive_tight=10 zero_tight=6 violations=0 cpu_seconds=4.16
+>A ./check -d0D3 n=4 e=6
+violation n=4 edges=3f tau=2
+>Z 1 graphs generated in 0.00 sec
+generated=1 dense=1 positive_tight=0 zero_tight=0 violations=1 cpu_seconds=0.00

@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# End-to-end verification for this repository, from a clean clone:
+#   1. scan of the Lean sources for sorry, admit, native_decide, unsafe and axiom declarations,
+#   2. lake build (fails on any error or warning),
+#   3. axiom audit of the public theorems (only propext, Classical.choice, Quot.sound allowed),
+#   4. nauty 2.8.9 download (SHA-256 checked) and build of the three DBTL checkers,
+#   5. planted-violation tests, recorded-file checksums and the equality-witness verifiers,
+#   6. the three checkers on every order k <= 9, compared with checkers/expected_counts.tsv,
+#   7. presence of the note.
+# Ends with the single line VERIFY_OK, or exits non-zero with VERIFY_FAILED.
+# Orders 10 and 11 are separate commands (see README.md, "How to verify").
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+fail() { echo "verify.sh: $*" >&2; echo "VERIFY_FAILED"; exit 1; }
+trap 'echo "VERIFY_FAILED"' ERR
+
+command -v lake >/dev/null 2>&1 || fail "lake not found (install elan: https://lean-lang.org/install/)"
+PY=""
+for c in python3 python3.14 python3.13 python3.12 python3.11 python3.10; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then
+    PY="$(command -v "$c")"; break
+  fi
+done
+[ -n "$PY" ] || fail "Python 3.10 or later not found"
+command -v python3 >/dev/null 2>&1 || fail "python3 not found"
+command -v cc >/dev/null 2>&1 || fail "no C compiler found (cc)"
+command -v c++ >/dev/null 2>&1 || fail "no C++ compiler found (c++)"
+command -v curl >/dev/null 2>&1 || [ -n "${NAUTY_TARBALL:-}" ] || fail "curl not found (or set NAUTY_TARBALL)"
+export PYTHONDONTWRITEBYTECODE=1
+START=$(date +%s)
+
+LEAN_FILES="Erdos167Split.lean Erdos167Split/*.lean Audit.lean"
+
+echo "== 1. Source scan =="
+"$PY" -I - $LEAN_FILES <<'PYEOF'
+import re, sys
+bad = []
+patterns = {
+    "sorry": r"\bsorry\b",
+    "admit": r"\badmit\b",
+    "native_decide": r"\bnative_decide\b",
+    "unsafe": r"\bunsafe\b",
+    "axiom declaration": r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?axiom\s",
+    "implemented_by": r"\bimplemented_by\b",
+    "extern": r"@\[\s*extern\b",
+    "debug.skipKernelTC": r"skipKernelTC",
+}
+for path in sys.argv[1:]:
+    text = open(path, encoding="utf-8").read()
+    code = re.sub(r"/-.*?-/", "", text, flags=re.S)   # block and doc comments
+    code = re.sub(r"--[^\n]*", "", code)              # line comments
+    for name, pat in patterns.items():
+        for m in re.finditer(pat, code, re.M):
+            bad.append(f"{path}: {name}")
+if bad:
+    print("\n".join(sorted(set(bad))))
+    sys.exit(1)
+print(f"source scan OK ({len(sys.argv) - 1} files; no sorry, admit, native_decide, unsafe, axiom)")
+PYEOF
+
+echo "== 2. lake build =="
+if [ ! -d .lake/packages/mathlib ]; then
+  echo "Mathlib not present: fetching the prebuilt Mathlib cache (lake exe cache get)"
+  lake exe cache get
+fi
+BUILD_LOG="$(mktemp)"
+lake build 2>&1 | tee "$BUILD_LOG"
+if grep -Eq "(^|[^A-Za-z])(error|warning):" "$BUILD_LOG"; then
+  rm -f "$BUILD_LOG"; fail "lake build reported errors or warnings"
+fi
+rm -f "$BUILD_LOG"
+
+echo "== 3. Axiom audit (lake env lean Audit.lean) =="
+AUDIT_LOG="$(mktemp)"
+lake env lean Audit.lean > "$AUDIT_LOG" 2>&1 || { cat "$AUDIT_LOG"; rm -f "$AUDIT_LOG"; fail "Audit.lean failed"; }
+cat "$AUDIT_LOG"
+"$PY" -I - "$AUDIT_LOG" <<'PYEOF'
+import re, sys
+out = open(sys.argv[1], encoding="utf-8").read()
+if re.search(r":\d+:\d+: (error|warning)", out):
+    sys.exit("audit: errors or warnings in Audit.lean")
+allowed = {"propext", "Classical.choice", "Quot.sound"}
+rows = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", out)
+for name, ax in rows:
+    extra = {a.strip() for a in ax.split(",") if a.strip()} - allowed
+    if extra:
+        sys.exit(f"audit: {name} uses {sorted(extra)}")
+required = {
+    "Erdos167.SplitTuza.split_graph_tuza_of_dbtl",
+    "Erdos167.SplitTuza.split_graph_tuza_of_dbtl_spec",
+    "Erdos167.SplitTuza.bipartite_konig_cover_and_matching",
+    "Erdos167.SplitTuza.dbtl_of_nu_zero",
+    "Erdos167.SplitTuza.dbtl_of_card_le_six",
+    "Erdos167.SplitTuza.erdos_167_split_card_le_six",
+    "Erdos167.SplitTuza.erdos_167_split_card_le_six_spec",
+    "Erdos167.SplitTuza.isTrianglePacking_eq_spec",
+    "Erdos167.SplitTuza.canBeMadeTriangleFree_eq_spec",
+    "Erdos167.SplitTuza.isSplitGraph_eq_spec",
+}
+missing = sorted(required - {n for n, _ in rows})
+if missing:
+    sys.exit(f"audit: missing required declarations {missing}")
+print(f"audit OK ({len(rows)} declarations, axioms within {sorted(allowed)})")
+PYEOF
+rm -f "$AUDIT_LOG"
+
+echo "== 4. nauty 2.8.9 and the three DBTL checkers =="
+checkers/fetch_nauty.sh || fail "could not fetch or build nauty 2.8.9"
+checkers/graph6_checker/build.sh || fail "graph6 checker did not build"
+checkers/geng_callback_checker/build.sh || fail "callback checker did not build"
+checkers/census_checker/build.sh || fail "census checker did not build"
+
+echo "== 5. Planted-violation tests =="
+checkers/graph6_checker/controls.sh || fail "graph6 checker controls"
+checkers/geng_callback_checker/controls.sh || fail "callback checker controls"
+"$PY" -I checkers/geng_callback_checker/verify_tight.py checkers/geng_callback_checker/results/order11_witnesses.txt \
+  || fail "order-11 equality witnesses"
+echo "order-11 equality witnesses: cut and packing optima recomputed in Python for the 5 recorded graphs"
+( cd checkers/census_checker && if command -v sha256sum >/dev/null 2>&1; then sha256sum -c SHA256SUMS; else shasum -a 256 -c SHA256SUMS; fi ) \
+  || fail "census checker files do not match SHA256SUMS"
+"$PY" -I checkers/census_checker/verify_certificates.py || fail "equality witnesses of the census checker"
+
+echo "== 6. The three checkers on k <= 9 =="
+for k in 1 2 3 4 5 6 7 8 9; do
+  checkers/graph6_checker/run_order.sh "$k" | tail -1 || fail "graph6 checker, k=$k"
+  checkers/geng_callback_checker/run_order.sh "$k" | tail -1 || fail "callback checker, k=$k"
+  if [ "$k" -ge 3 ]; then
+    checkers/census_checker/run_order.sh "$k" | tail -1 || fail "census checker, k=$k"
+  fi
+done
+
+echo "== 7. Note present =="
+[ -s paper/split_tuza_note.tex ] && [ -s paper/split_tuza_note.pdf ] || fail "paper/split_tuza_note.tex or .pdf missing"
+echo "note OK"
+
+echo "total wall time $(( $(date +%s) - START ))s"
+trap - ERR
+echo "VERIFY_OK"

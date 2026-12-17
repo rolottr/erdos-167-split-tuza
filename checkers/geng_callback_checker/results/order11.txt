@@ -1,0 +1,12 @@
+>A ./check -X0x200d0D10 n=11 e=28-55 class=0/4
+>Z 112398483 graphs generated in 47.83 sec
+generated=112398483 dense=112398483 positive_tight=1 zero_tight=1 violations=0 cpu_seconds=47.83
+>A ./check -X0x200d0D10 n=11 e=28-55 class=1/4
+>Z 131737373 graphs generated in 53.59 sec
+generated=131737373 dense=131737373 positive_tight=2 zero_tight=2 violations=0 cpu_seconds=53.59
+>A ./check -X0x200d0D10 n=11 e=28-55 class=2/4
+>Z 140204890 graphs generated in 56.84 sec
+generated=140204890 dense=140204890 positive_tight=2 zero_tight=1 violations=0 cpu_seconds=56.84
+>A ./check -X0x200d0D10 n=11 e=28-55 class=3/4
+>Z 125158186 graphs generated in 49.32 sec
+generated=125158186 dense=125158186 positive_tight=0 zero_tight=2 violations=0 cpu_seconds=49.32

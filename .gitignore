@@ -1,0 +1,24 @@
+.lake/
+build/
+__pycache__/
+*.pyc
+.DS_Store
+# checker build products and downloads
+nauty2_8_9/
+nauty2_8_9.tar.gz
+*.o
+checkers/**/out/
+checkers/graph6_checker/dbtl_check
+checkers/geng_callback_checker/check
+checkers/census_checker/scan
+checkers/census_checker/callback.o
+# LaTeX build by-products
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls

@@ -1,0 +1,17 @@
+>A ./check -X0x200d0D10 n=11 e=28-55 class=0/4
+>Z 112398483 graphs generated in 33.29 sec
+tight n=11 edges=47cfcb6f98e200 tau=8
+generated=112398483 dense=112398483 positive_tight=1 zero_tight=1 violations=0 cpu_seconds=33.29
+>A ./check -X0x200d0D10 n=11 e=28-55 class=1/4
+>Z 131737373 graphs generated in 38.76 sec
+tight n=11 edges=6739c5de8f5120 tau=8
+tight n=11 edges=4e7399cf1e31a0 tau=8
+generated=131737373 dense=131737373 positive_tight=2 zero_tight=2 violations=0 cpu_seconds=38.76
+>A ./check -X0x200d0D10 n=11 e=28-55 class=2/4
+>Z 140204890 graphs generated in 41.62 sec
+tight n=11 edges=19e7af23de6300 tau=8
+tight n=11 edges=5d374f19da31a0 tau=8
+generated=140204890 dense=140204890 positive_tight=2 zero_tight=1 violations=0 cpu_seconds=41.62
+>A ./check -X0x200d0D10 n=11 e=28-55 class=3/4
+>Z 125158186 graphs generated in 36.98 sec
+generated=125158186 dense=125158186 positive_tight=0 zero_tight=2 violations=0 cpu_seconds=36.98
