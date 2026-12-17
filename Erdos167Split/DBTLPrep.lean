@@ -14,7 +14,7 @@ Contents (see `Erdos167Split/Reduction.lean` for a description): König's theore
 graphs, the reduction `split_graph_tuza_of_dbtl`, the edge bound for non-bipartite triangle-free
 graphs, DBTL for graphs on at most 6 vertices and the split theorem for `|K| ≤ 6`.
 
-Provenance: `experiments/shared_specs/Erdos167DBTLPrep.lean` of the development repository. Only
+Provenance: the file `Erdos167DBTLPrep.lean` of the development repository. Only
 this header comment was rewritten. Everything after it is unchanged.
 -/
 

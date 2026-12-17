@@ -27,7 +27,7 @@ bodies as `SimpleGraph.IsTrianglePacking`, `SimpleGraph.CanBeMadeTriangleFree` a
 `Erdos167.IsSplitGraph` in `Erdos167Split/Definitions.lean`. `Erdos167Split/Statement.lean` restates
 the reduction with those definitions and closes it from this file.
 
-Provenance: this file is `experiments/shared_specs/Erdos167DBTLPrep.lean` of the development
+Provenance: this file is `Erdos167DBTLPrep.lean` of the development
 repository with the namespace renamed from `Erdos167.DBTLPrep` to `Erdos167.SplitTuza` and some
 documentation comments rewritten. No proof was changed.
 -/

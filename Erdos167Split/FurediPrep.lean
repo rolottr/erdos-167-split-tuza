@@ -19,7 +19,7 @@ have the same bodies as the corresponding definitions in `Erdos167Split/Definiti
 These declarations are kernel-checked as part of the build, but only the declarations listed in
 `Audit.lean` are claims of this repository.
 
-Provenance: `experiments/shared_specs/Erdos167FurediPrep.lean` of the development repository.
+Provenance: the file `Erdos167FurediPrep.lean` of the development repository.
 Only this header comment was rewritten. Everything after it is unchanged.
 -/
 

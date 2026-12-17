@@ -1,6 +1,6 @@
 # Callback checker (second implementation)
 
-Written by Codex (GPT-6) from the definitions, without reading the first implementation. Source: development branch `recheck-167-codex`, commit `6e44364` (files `experiments/recheck_167/check.c` and `verify_tight.py`, unchanged; the outputs in `results/` are copied unchanged from that commit).
+Written by Codex (GPT-6) from the definitions, without reading the first implementation. Source: commit `6e44364` of the development repository (files `check.c` and `verify_tight.py`, unchanged; the outputs in `results/` are copied unchanged from that commit).
 
 ## Files
 

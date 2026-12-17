@@ -1,6 +1,6 @@
 # Census checker (third implementation)
 
-Written by Codex (GPT-6). Source: development branch `wt/agent-a`, commit `7880686` (file `experiments/deep_167/agent_a_r1/dbtl_codex_check.cpp` and the recorded outputs, unchanged). This program is not a blind replication: by its author's report it was written without the first implementation's C code, but with access to the first implementation's Python reference, result summary and Lean bridge, and it was compared against that summary. It comes from the same model family as the callback checker.
+Written by Codex (GPT-6). Source: commit `7880686` of the development repository (the checker source `dbtl_codex_check.cpp` and the recorded outputs, unchanged). This program is not a blind replication: by its author's report it was written without the first implementation's C code, but with access to the first implementation's Python reference, result summary and Lean bridge, and it was compared against that summary. It comes from the same model family as the callback checker.
 
 ## Files
 

@@ -21,7 +21,7 @@ The definitions `IsTrianglePacking`, `CanBeMadeTriangleFree`, `IsSplitGraph`, `c
 These declarations are kernel-checked as part of the build, but only the declarations listed in
 `Audit.lean` are claims of this repository.
 
-Provenance: `experiments/shared_specs/Erdos167IntegralPrep.lean` of the development repository.
+Provenance: the file `Erdos167IntegralPrep.lean` of the development repository.
 Only this header comment was rewritten. Everything after it is unchanged.
 -/
 

@@ -1,6 +1,6 @@
 # graph6 checker (first implementation)
 
-Written by Claude Opus 5.5 from the definitions. Source: development branch `front-167-split`, commit `7f3ba91` (file `experiments/front_167_split/dbtl_check.c`, unchanged; `dbtl_reference.py`, unchanged).
+Written by Claude Opus 5.5 from the definitions. Source: commit `7f3ba91` of the development repository (files `dbtl_check.c` and `dbtl_reference.py`, unchanged).
 
 ## Files
 
