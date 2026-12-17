@@ -6,3 +6,7 @@ import Erdos167Split.IntegralPrep
 import Erdos167Split.FurediPrep
 import Erdos167Split.Regime3Prep
 import Erdos167Split.CardSeven
+import Erdos167Split.CardEight
+import Erdos167Split.CardNine
+import Erdos167Split.OpenGap
+import Erdos167Split.C5HomExclusion

@@ -48,3 +48,98 @@ example : Prop := Erdos167.erdos_167_split_stmt
 #print axioms Erdos167.erdos_167_split_of_stmt
 #print axioms Erdos167.erdos_167_three_mul
 #print axioms Erdos167.erdos_167_K4
+
+-- CardEight
+#print axioms Erdos167.CardEight.dbtl_of_card_eq_eight_of_two_le
+#print axioms Erdos167.CardEight.dbtl_of_card_eq_eight
+#print axioms Erdos167.CardEight.dbtl_of_card_le_eight
+#print axioms Erdos167.CardEight.erdos_167_split_card_le_eight
+#print axioms Erdos167.CardEight.erdos_167_split_card_le_eight_set
+#print axioms Erdos167.CardEight.completePacking
+#print axioms Erdos167.CardEight.tightGraph
+#print axioms Erdos167.CardEight.tightDec
+#print axioms Erdos167.CardEight.tightSize
+#print axioms Erdos167.CardEight.tightDBTL
+#print axioms Erdos167.CardEight.tightPacking
+#print axioms Erdos167.CardEight.tightEveryCut
+
+-- CardNine
+#print axioms Erdos167.CardNine.dbtl_of_card_eq_nine
+#print axioms Erdos167.CardNine.dbtl_of_card_le_nine
+#print axioms Erdos167.CardNine.erdos_167_split_card_le_nine
+#print axioms Erdos167.CardNine.erdos_167_split_card_le_nine_set
+#print axioms Erdos167.CardNine.completePacking
+#print axioms Erdos167.CardNine.completeCut
+#print axioms Erdos167.CardNine.tightGraph
+#print axioms Erdos167.CardNine.tightDec
+#print axioms Erdos167.CardNine.tightSize
+#print axioms Erdos167.CardNine.tightDBTL
+#print axioms Erdos167.CardNine.tightEveryCut
+#print axioms Erdos167.CardNine.tightPacking
+#print axioms Erdos167.CardNine.tightOptimal
+#print axioms Erdos167.CardNine.sparseGraph
+#print axioms Erdos167.CardNine.sparseDec
+#print axioms Erdos167.CardNine.sparseSize
+#print axioms Erdos167.CardNine.sparseCounterexample
+
+-- OpenGap
+#print axioms Erdos167.OpenGap.monoEdges
+#print axioms Erdos167.OpenGap.inside
+#print axioms Erdos167.OpenGap.nbr
+#print axioms Erdos167.OpenGap.miss
+#print axioms Erdos167.OpenGap.Stable
+#print axioms Erdos167.OpenGap.Minimum
+#print axioms Erdos167.OpenGap.choices
+#print axioms Erdos167.OpenGap.target
+#print axioms Erdos167.OpenGap.holes
+#print axioms Erdos167.OpenGap.reservation
+#print axioms Erdos167.OpenGap.local_hall_reservation
+#print axioms Erdos167.OpenGap.dbtl_of_local
+#print axioms Erdos167.OpenGap.Phase
+#print axioms Erdos167.OpenGap.dbtl_of_global_phase
+#print axioms Erdos167.OpenGap.dbtl_of_n_ge_three_tau_bip
+#print axioms Erdos167.OpenGap.dbtl_of_n_ge_four_tau_bip
+#print axioms Erdos167.OpenGap.packing_after_deletion
+#print axioms Erdos167.OpenGap.packing_of_side_sizes
+#print axioms Erdos167.OpenGap.Near
+#print axioms Erdos167.OpenGap.dbtl_of_near_clique
+#print axioms Erdos167.OpenGap.phase_witness
+#print axioms Erdos167.OpenGap.near_witness
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_global_phase
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_n_ge_three_tau_bip
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_near_clique
+
+-- C5HomExclusion
+#print axioms Erdos167.C5HomExclusion.density_iff
+#print axioms Erdos167.C5HomExclusion.cycleFive
+#print axioms Erdos167.C5HomExclusion.IsC5Coloring
+#print axioms Erdos167.C5HomExclusion.AdmitsC5Hom
+#print axioms Erdos167.C5HomExclusion.isC5Coloring_iff_hom
+#print axioms Erdos167.C5HomExclusion.isC5Coloring_of_quotient
+#print axioms Erdos167.C5HomExclusion.cliqueFree_three_of_isC5Coloring
+#print axioms Erdos167.C5HomExclusion.cliqueFree_three_of_c5_hom
+#print axioms Erdos167.C5HomExclusion.transversal_of_deleteEdges_isC5Coloring
+#print axioms Erdos167.C5HomExclusion.packing_card_le_of_deleteEdges_isC5Coloring
+#print axioms Erdos167.C5HomExclusion.unique_packed_triangle_of_cover
+#print axioms Erdos167.C5HomExclusion.part
+#print axioms Erdos167.C5HomExclusion.partSize
+#print axioms Erdos167.C5HomExclusion.alt
+#print axioms Erdos167.C5HomExclusion.chord_crossings
+#print axioms Erdos167.C5HomExclusion.five_mul_mono_le_card_of_isC5Coloring
+#print axioms Erdos167.C5HomExclusion.c5_link_cut_bound
+#print axioms Erdos167.C5HomExclusion.c5_hom_strict_dbtl_ge_twelve
+#print axioms Erdos167.C5HomExclusion.c5_hom_satisfiesDBTL_ge_twelve
+#print axioms Erdos167.C5HomExclusion.c5_hom_no_positive_dbtl_tight_ge_twelve
+#print axioms Erdos167.C5HomExclusion.sharpness_eleven
+
+-- Include generated declarations and certificate internals in the same axiom check.
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for mod in env.header.moduleNames do
+    unless (`Erdos167Split).isPrefixOf mod do continue
+    let some idx := env.getModuleIdx? mod | throwError "missing module {mod}"
+    for name in env.header.moduleData[idx.toNat]!.constNames do
+      for ax in ← Lean.collectAxioms name do
+        unless allowed.contains ax do throwError "{name} uses {ax}"

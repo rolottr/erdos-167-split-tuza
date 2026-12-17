@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Tuza's conjecture for split graphs with clique part of size at most 11 (computer-assisted)"
 type: software
-version: 1.1.0
+version: 1.2.0
 date-released: 2026-12-17
 license: Apache-2.0
 repository-code: "https://github.com/rolottr/erdos-167-split-tuza"
@@ -17,15 +17,14 @@ abstract: >-
   independent part has any size, in particular for every split graph of
   clique number at most 11. A reduction to a property of dense graphs on
   |K| vertices (DBTL) is proved in Lean 4 (v4.34.1, Mathlib v4.34.1), as is
-  DBTL on every dense graph with at most 7 vertices, so the case |K| <= 7
-  is proved entirely in Lean (a formalisation, not a new theorem: it is
-  contained in the |K| <= 8 result reported by A. Uyar). DBTL on every
-  dense graph with 8 to 11 vertices was checked exhaustively by three
-  programs from two AI model families that share nauty geng as a
-  dependency. That computation, the isomorphism step and the trust in geng
-  and the checkers are not formally verified. Version 1.1.0 also formalises
-  an elementary dense-leaf equality criterion, a consequence of known
-  ideas. As far
+  DBTL through order 9. This gives Tuza's inequality through clique part 9
+  entirely in Lean. Uyar first reported a Lean proof through clique part 8
+  (https://zenodo.org/records/24765086). The order-nine theorem was already
+  established by computation in version 1.0.0. For orders 10 and 11 the
+  conclusion uses three exhaustive programs from two AI model families with
+  nauty geng as their shared generator and a paper isomorphism argument.
+  Version 1.2.0 also formalises conditional DBTL criteria for cuts,
+  near-complete graphs and five-cycle-colourable residues. As far
   as we found, the statement is new for 9 <= |K| <= 11. The range |K| <= 8
   was reported earlier by A. Uyar (Zenodo 10.5281/zenodo.24765086, not peer
   reviewed). Tuza's conjecture remains open, also for split graphs in
