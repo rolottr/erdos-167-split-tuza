@@ -1,7 +1,9 @@
 # Expected counts per order k, over all non-isomorphic graphs on k vertices (nauty 2.8.9 geng).
 # dense: 2|E| > C(k,2). violations: dense graphs with tau_bip > 2 nu_3.
 # tight_positive: dense graphs with tau_bip = 2 nu_3 > 0. tight_zero: dense graphs with tau_bip = nu_3 = 0.
-# Both checkers produce every number in this table; see checkers/README.md for the source of each run.
+# The first two checkers produce every number in this table for k <= 10. At k = 11 they enumerate only the dense edge range,
+# so all_graphs there is the OEIS A000088 value. The third checker produces dense, violations and tight_positive.
+# See checkers/README.md for the source of each run.
 k	all_graphs	dense	violations	tight_positive	tight_zero	max_tau_bip
 1	1	0	0	0	0	-
 2	2	1	0	0	1	0

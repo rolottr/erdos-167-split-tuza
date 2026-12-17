@@ -205,7 +205,7 @@ Authored and maintained by Nicolas Fernando Martini (nmartini.dev@gmail.com). Th
 - The third checker (`checkers/census_checker/`), the equality witnesses and a cross-check of the first checker's counts were done by Codex (GPT-6), with access to the first checker's Python reference, summary and Lean bridge.
 - Claude Opus 5.5 assembled this repository, wrote the restatement file `Erdos167Split/Statement.lean`, the scripts around the checkers, `checkers/census_checker/verify_certificates.py` and the note, and reran the first checker at order 11.
 
-The Lean results are checked by the Lean kernel with standard axioms only. The computation is checked by three programs, not by Lean. No independent human review is recorded. Before publication a separate Claude Opus 5.5 session validated the release: it re-read the Lean statement against both checkers, re-derived the reduction and the isomorphism step, recomputed DBTL up to order 8 with its own program without `geng`, and checked the prior work. It found no mathematical error and asked for wording fixes, which are applied here.
+The Lean results are checked by the Lean kernel with standard axioms only. The computation is checked by three programs, not by Lean. No independent human review is recorded. Before publication a separate Claude Opus 5.5 session validated the release: it read the code of the three checkers against the Lean statement (without running them), re-derived the reduction and the isomorphism step, recomputed DBTL up to order 8 with its own program without `geng`, and checked the prior work. It found no mathematical error and asked for wording fixes, which are applied here.
 
 ## Citation
 
