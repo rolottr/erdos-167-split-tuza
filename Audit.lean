@@ -132,6 +132,39 @@ example : Prop := Erdos167.erdos_167_split_stmt
 #print axioms Erdos167.C5HomExclusion.c5_hom_no_positive_dbtl_tight_ge_twelve
 #print axioms Erdos167.C5HomExclusion.sharpness_eleven
 
+#print axioms Erdos167.CardTen.dbtl_of_card_eq_ten
+#print axioms Erdos167.CardTen.dbtl_of_card_le_ten
+#print axioms Erdos167.CardTen.erdos_167_split_card_le_ten
+#print axioms Erdos167.CardTen.erdos_167_split_card_le_ten_set
+#print axioms Erdos167.CardTen.boundaryGraph
+#print axioms Erdos167.CardTen.tightGraph
+#print axioms Erdos167.CardTen.boundarySize
+#print axioms Erdos167.CardTen.tightSize
+#print axioms Erdos167.CardTen.boundaryPacking
+#print axioms Erdos167.CardTen.boundaryCut
+#print axioms Erdos167.CardTen.boundaryCounterexample
+#print axioms Erdos167.CardTen.tightPacking
+#print axioms Erdos167.CardTen.tightEveryCut
+#print axioms Erdos167.CardTen.tightOptimal
+#print axioms Erdos167.CardTen.completePacking
+#print axioms Erdos167.CardTen.sparseGraph
+#print axioms Erdos167.CardTen.sparseDec
+#print axioms Erdos167.CardTen.sparseSize
+#print axioms Erdos167.CardTen.sparseCounterexample
+#print axioms Erdos167.CardTen.tightDBTL
+#print axioms Erdos167.OpenGap.dbtl_of_card_eq_twelve_tau_bip_le
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_card_eq_twelve_tau_bip_le
+#print axioms Erdos167.OpenGap.dbtl_of_seven_n_gt_eighteen_tau_bip
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_seven_n_gt_eighteen_tau_bip
+#print axioms Erdos167.OpenGap.dbtl_of_n_ge_two_tau_bip_ge_75
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_n_ge_two_tau_bip_ge_75
+#print axioms Erdos167.OpenGap.dbtl_of_sq_ge_3600_tau_bip
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_sq_ge_3600_tau_bip
+#print axioms Erdos167.OpenGap.witness_12
+#print axioms Erdos167.OpenGap.witness_14
+#print axioms Erdos167.OpenGap.witness_76
+#print axioms Erdos167.OpenGap.witness_1802
+
 -- Include generated declarations and certificate internals in the same axiom check.
 open Lean in
 run_cmd do

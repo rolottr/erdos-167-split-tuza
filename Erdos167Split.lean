@@ -10,3 +10,5 @@ import Erdos167Split.CardEight
 import Erdos167Split.CardNine
 import Erdos167Split.OpenGap
 import Erdos167Split.C5HomExclusion
+import Erdos167Split.CardTen
+import Erdos167Split.OpenGapExt

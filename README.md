@@ -1,8 +1,8 @@
 # Tuza's conjecture for split graphs with clique part of size at most 11
 
-**Version 1.2.0 — preliminary: statements checked independently, wording review may follow.**
+**Version 1.3.0 — preliminary: statements checked independently, wording review may follow.**
 
-A computer-assisted partial result on Erdős Problem #167 (Tuza's conjecture): the inequality $\tau_3(G) \le 2\nu_3(G)$ holds for every finite split graph $G$ whose vertex set splits into a clique $K$ with $|K| \le 11$ and an independent set (in particular for every split graph of clique number at most 11), by a Lean-verified reduction to a property of dense graphs on at most 11 vertices. Lean 4 and Mathlib (both v4.34.1) prove the dense-graph property for every order through 9. Thus the split-graph theorem for clique part at most 9 is checked by the Lean kernel. Orders 10 and 11 rely on three exhaustive programs from two AI model families, their shared nauty `geng` generator, and the paper argument transferring the computation to all graphs.
+A computer-assisted partial result on Erdős Problem #167 (Tuza's conjecture): the inequality $\tau_3(G) \le 2\nu_3(G)$ holds for every finite split graph $G$ whose vertex set splits into a clique $K$ with $|K| \le 11$ and an independent set (in particular for every split graph of clique number at most 11), by a Lean-verified reduction to a property of dense graphs on at most 11 vertices. Lean 4 and Mathlib (both v4.34.1) prove the dense-graph property for every order through 10. Thus the split-graph theorem for clique part at most 10 is checked by the Lean kernel. Only order 11 relies on three exhaustive programs from two AI model families, their shared nauty `geng` generator, and the paper argument transferring the computation to all graphs.
 
 Tuza's conjecture is open. This repository does not prove it in general, and it does not prove it for all split graphs. Section [What is not claimed](#what-is-not-claimed) lists the limits.
 
@@ -59,15 +59,17 @@ Within this proof strategy every dense graph on $K$ is needed: for any edge set 
 | DBTL for every dense graph on at most 7 vertices, hence the theorem for $\lvert K \rvert \le 7$ with the Tuza statement's own definitions (`dbtl_of_card_eq_seven`, `dbtl_of_card_le_seven`, `erdos_167_split_card_le_seven`) | Lean kernel proof, same axioms. Covers every graph on the vertex set, so no isomorphism step is needed. Not a new theorem (implied by Uyar's reported $\lvert K \rvert \le 8$ result) | `Erdos167Split/CardSeven.lean` |
 | DBTL through order 8 and split-graph Tuza through clique part 8 | Lean kernel proof via a 244-state certificate at order 8. Uyar reported the clique-part-eight result first | `Erdos167Split/CardEight.lean` |
 | DBTL through order 9 and split-graph Tuza through clique part 9 | Lean kernel proof via a 2,816-state certificate at order 9 | `Erdos167Split/CardNine.lean` |
+| DBTL through order 10 and split-graph Tuza through clique part 10 | Lean kernel proof via a 12,559-state certificate at order 10 | `Erdos167Split/CardTen.lean` |
+| Four sufficient bounds on bipartite deletion in strictly dense graphs | Lean kernel proofs and conditional split-graph reductions | `Erdos167Split/OpenGapExt.lean` |
 | Conditional DBTL for dense graphs meeting a cut or near-complete criterion | Lean kernel proof | `Erdos167Split/OpenGap.lean` |
 | Conditional DBTL at orders 12 and above when deleting at most the packing number of edges leaves a five-cycle-colourable graph | Lean kernel proof | `Erdos167Split/C5HomExclusion.lean` |
 | Dense-leaf criterion: $4(m - 3\nu_3) > (n-1)^2 + 4$ implies $\tau_{\mathrm{bip}} = \tau_3 = \nu_3$ | Lean kernel proof, same axioms. A formalised consequence of known ideas | `Erdos167Split/CardSeven.lean` |
-| DBTL($n$) for $10 \le n \le 11$ (0 violations among 509,498,932 dense graphs at $n = 11$) | Exhaustive computation by three programs from two model families (one Claude, two Codex), all three using nauty `geng`. Not certified in Lean. The programs also check $n \le 9$, which Lean now covers | `checkers/` |
+| DBTL($n$) for $n = 11$ (0 violations among 509,498,932 dense graphs at $n = 11$) | Exhaustive computation by three programs from two model families (one Claude, two Codex), all three using nauty `geng`. Not certified in Lean. The programs also check $n \le 10$, which Lean now covers | `checkers/` |
 | Graph counts: all graphs and dense graphs for each $n \le 11$ | The three programs, and equal to the values computed from OEIS A000088 and A008406 | `checkers/README.md` |
 | The 52 dense graphs with $\tau_{\mathrm{bip}} = 2\nu_3 > 0$ on at most 11 vertices are equality cases | Recorded witnesses (cut, packing, cover) plus a Python verifier that recomputes the optima. This checks the listed graphs only. That the list is complete, and that DBTL holds for the other graphs, comes from the enumeration | `checkers/census_checker/` |
-| DBTL($n$) for every graph on $\lvert K \rvert$ vertices follows from DBTL for one graph per isomorphism class (needed for $10 \le \lvert K \rvert \le 11$) | Paper argument (above), not in Lean | this file, the note |
-| The theorem for $\lvert K \rvert \le 9$ | Lean kernel proof from the reduction to the Tuza statement | `Erdos167Split/CardNine.lean` |
-| The theorem for $10 \le \lvert K \rvert \le 11$ | Lean reduction plus the computation plus the paper step above | |
+| DBTL($n$) for every graph on $\lvert K \rvert$ vertices follows from DBTL for one graph per isomorphism class (needed for $\lvert K \rvert = 11$) | Paper argument (above), not in Lean | this file, the note |
+| The theorem for $\lvert K \rvert \le 10$ | Lean kernel proof from the reduction to the Tuza statement | `Erdos167Split/CardTen.lean` |
+| The theorem for $\lvert K \rvert = 11$ | Lean reduction plus the computation plus the paper step above | |
 
 The trusted base of the computation is nauty 2.8.9 `geng` (as the generator of isomorphism classes), the C and C++ compilers, and the checkers. The three programs are:
 
@@ -101,7 +103,7 @@ At $n = 11$ the programs enumerate only the dense edge range, so the total numbe
 
 - Tuza's conjecture in general. It is open.
 - Tuza's conjecture for split graphs whose clique part has 12 or more vertices (except those that also have a split partition with at most 11 clique vertices). A check of DBTL(12) is running and is not part of this version.
-- A Lean certificate of the enumeration. For $10 \le |K| \le 11$ the unrestricted theorem uses the Lean reduction and relies on the computation for DBTL. The step from the computation to the Lean hypothesis (isomorphism invariance and completeness of `geng`) is a paper argument.
+- A Lean certificate of the enumeration. For $|K| = 11$ the unrestricted theorem uses the Lean reduction and relies on the computation for DBTL. The step from the computation to the Lean hypothesis (isomorphism invariance and completeness of `geng`) is a paper argument.
 - An independent check of orders 9 to 11 by a program that does not use `geng`. The validation of this release ran its own generator-free checker only up to order 8. For orders 9 to 11 the evidence is the agreement of the three programs, which all use `geng`, together with the agreement of their graph counts with OEIS.
 - That the reduction method is new. Zeng's preprint (below) has a maximum-cut criterion, and Traverso Gianini's work a "residual cut implication", that may be related. We have not read either in full. Uyar's deposit (below) uses König duality for split graphs in a similar way.
 - Priority for $|K| \le 8$. Uyar reported that range earlier, in Lean (see below).
@@ -136,13 +138,15 @@ Results on other classes, none of which contains the split graphs with $|K| \le 
 
 The Lean statement of Tuza's conjecture follows [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures): `SimpleGraph.IsTrianglePacking`, `SimpleGraph.CanBeMadeTriangleFree` and the statement of `Erdos167.erdos_167` in `Erdos167Split/Definitions.lean` have the same text as [`FormalConjectures/ErdosProblems/167.lean`](https://github.com/google-deepmind/formal-conjectures/blob/394fe6236e0e054ec805ded296291503484045c5/FormalConjectures/ErdosProblems/167.lean) and [`FormalConjecturesForMathlib/Combinatorics/SimpleGraph/Clique.lean`](https://github.com/google-deepmind/formal-conjectures/blob/394fe6236e0e054ec805ded296291503484045c5/FormalConjecturesForMathlib/Combinatorics/SimpleGraph/Clique.lean) at commit `394fe62` (17 December 2026). This was checked by comparing the text, not by a Lean proof: this repository depends on Mathlib only.
 
-## Clique part at most 9 in Lean
+## Clique part at most 10 in Lean
 
 Ali Uyar first reported a Lean proof for clique part at most 8 on 3 December 2026. Our independent formalisation proceeds by proving DBTL for every dense graph on eight vertices. [Uyar's Zenodo deposit](https://zenodo.org/records/24765086).
 
 For order 9, `dbtl_of_card_eq_nine` covers every graph on nine vertices with at least 19 edges. The certificate records 2,816 states and 28,398 edge tests, all checked by the kernel. A successful branch exhibits edge-disjoint triangles. A missing edge gives a cut, contradicts density, or reduces to an earlier state. The independent validation measured 66.21 seconds for the seven order-nine modules built sequentially with prebuilt dependencies, and 140.18 seconds including all fourteen local modules. Each of the four certificate shards took about 15 seconds and at most 638 MB maximum resident memory.
 
 Version 1.0.0 already established the clique-part-nine case by computation. To our knowledge, as of 17 December 2026, this is its first proof checked by the Lean kernel, one order beyond Uyar's proof. [Uyar's verification results](https://github.com/aliuyar1234/verified-combinatorics/blob/main/38-tuza-split-graphs/RESULTS.md).
+
+For order 10, the certificate covers the graphs on ten vertices with at least 23 edges. All 12,559 states and 164,397 edge tests are checked by the kernel. A 22-edge witness shows why the strict density threshold matters. Version 1.0.0 already established the clique-part-ten theorem by computation. To our knowledge, as of 17 December 2026, this is its first proof checked by the Lean kernel.
 
 ## Conditional DBTL criteria
 
@@ -152,7 +156,18 @@ A graph on $n\ge6$ vertices also satisfies DBTL if it lacks at most $\lfloor n/4
 
 For a dense graph $H$ on $n\ge12$ vertices, suppose deleting a nonempty edge set $S$ leaves a graph admitting a homomorphism to the five-cycle. Then $\tau_{\mathrm{bip}}(H)\le2|S|-1$. In particular DBTL holds if $|S|\le\nu_3(H)$, which forces $|S|=\nu_3(H)=\tau_3(H)$. An independently checked 15-vertex example attains the strict bound. At order 11 the formal witness has $\tau_{\mathrm{bip}}=8=2\nu_3$ and $|S|=4$, so ordinary DBTL holds with equality while the improvement by one fails. We found no prior statement of this lemma. It follows from elementary cuts of a five-cycle colouring.
 
-Together these criteria settle no whole order $n\ge12$. For example, join two disjoint copies of $K_6$ by a four-edge matching. The resulting 12-vertex graph has 34 edges, just above the density threshold of 33. Every cut fails the local and global cut tests, and 32 pairs are missing. Every triangle lies in one of the cliques, so $\nu_3=8$ and $\tau_3=12$. Deleting at most eight edges cannot leave a five-cycle-colourable graph.
+Let $b=\tau_{\mathrm{bip}}(H)$, the fewest edges whose deletion makes $H$ bipartite. For strictly dense $H$, `OpenGapExt` proves DBTL under each of four hypotheses.
+
+| Order $n$ | Sufficient condition |
+|---|---|
+| $n=12$ | $b\le5$ |
+| $n\ge12$ | $18b<7n$ |
+| $n\ge75$ | $2b\le n$ |
+| Any $n$ | $3600b\le n^2$ |
+
+The four Lean witnesses show that these conditions occur and distinguish their numerical ranges. All four also satisfy the earlier `OpenGap.Phase` criterion. Each split-graph corollary assumes DBTL for the dense auxiliary graphs that its criterion leaves uncovered. The quadratic condition gives an explicit finite-order bound and overlaps in idea with the bipartite-cut argument in Case 2 of Section 3 of Liu and Zeng. [Liu and Zeng](https://arxiv.org/abs/2610.15539).
+
+Order 12 remains open in Lean. Together these criteria settle no whole order $n\ge12$. For example, join two disjoint copies of $K_6$ by a four-edge matching. The resulting 12-vertex graph has 34 edges, just above the density threshold of 33. Every cut fails the local and global cut tests, and 32 pairs are missing. Every triangle lies in one of the cliques, so $\nu_3=8$ and $\tau_3=12$. Deleting at most eight edges cannot leave a five-cycle-colourable graph.
 
 ## Dense-leaf criterion
 
@@ -212,6 +227,13 @@ Notation: $H$ is a finite graph with $n$ vertices and $m$ edges, $\nu_3(H)$ is `
 | `OpenGap` | `reservation`, `dbtl_of_global_phase`, `dbtl_of_n_ge_three_tau_bip`, `dbtl_of_near_clique` and conditional split-graph reductions. |
 | `C5HomExclusion` | `c5_hom_strict_dbtl_ge_twelve`, `c5_hom_satisfiesDBTL_ge_twelve` and `sharpness_eleven`. |
 
+### Theorems added in 1.3.0
+
+| Module | Main declarations |
+|---|---|
+| `CardTen` | `dbtl_of_card_eq_ten`, `dbtl_of_card_le_ten`, `erdos_167_split_card_le_ten` and its `_set` formulation. Separate witnesses cover the strict density boundary, equality, a sparse graph and the packing number of the complete graph. |
+| `OpenGapExt` | Four DBTL criteria, four conditional split-graph reductions and four existence witnesses for the bounds above. |
+
 ## Repository layout
 
 | Path | Content |
@@ -229,6 +251,8 @@ Notation: $H$ is a finite graph with $n$ vertices and $m$ edges, $\nu_3(H)$ is `
 | `Audit.lean` | `#print axioms` for the public theorems |
 | `checkers/` | The three DBTL checkers, their tests, expected counts, recorded outputs and equality witnesses (see `checkers/README.md`) |
 | `paper/` | Short note with the theorem, the proof of the reduction and the computation |
+| `Erdos167Split/CardTen.lean`, `Erdos167Split/CardTen/` | Order-ten proof, witnesses, certificate tables and twenty shards |
+| `Erdos167Split/OpenGapExt.lean` | Four further conditional DBTL criteria |
 | `verify.sh` | End-to-end check |
 
 ## How to verify
@@ -254,7 +278,9 @@ lake exe cache get   # download the prebuilt Mathlib for the pinned version
 
 and prints `VERIFY_OK` as its last line when everything passes.
 
-Orders 10 and 11 are separate commands (after `./verify.sh` or `checkers/fetch_nauty.sh`). The last argument is the number of parallel processes.
+The 23 order-ten Lean modules add about 150 seconds on four cores with prebuilt dependencies. The highest measured resident memory for a single Lean process was about 7.4 GB.
+
+The computational cross-check at order 10 and the enumeration at order 11 are separate commands (after `./verify.sh` or `checkers/fetch_nauty.sh`). The last argument is the number of parallel processes.
 
 ```sh
 checkers/geng_callback_checker/run_order.sh 10 4   # about 1 s on a laptop
@@ -281,6 +307,11 @@ Authored and maintained by Nicolas Fernando Martini (nmartini.dev@gmail.com). Th
 - Claude Opus 5.5 assembled this repository, wrote the restatement file `Erdos167Split/Statement.lean`, the scripts around the checkers, `checkers/census_checker/verify_certificates.py` and the note, and reran the first checker at order 11.
 
 The Lean results are checked by the Lean kernel with standard axioms only. The computation is checked by three programs, not by Lean. No independent human review is recorded. Before publication a separate Claude Opus 5.5 session validated the release: it read the code of the three checkers against the Lean statement (without running them), re-derived the reduction and the isomorphism step, recomputed DBTL up to order 8 with its own program without `geng`, and checked the prior work. It found no mathematical error and asked for wording fixes, which are applied here.
+
+## Changes in 1.3.0
+
+- Extended the kernel-checked proof to clique part 10. Only order 11 still relies on the exhaustive programs and the isomorphism argument.
+- Added four conditional dense-graph criteria, their split-graph reductions and witnesses. The audit covers all 32 new main-file declarations and the certificate internals.
 
 ## Changes in 1.2.0
 

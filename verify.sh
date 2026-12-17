@@ -31,7 +31,7 @@ command -v curl >/dev/null 2>&1 || [ -n "${NAUTY_TARBALL:-}" ] || fail "curl not
 export PYTHONDONTWRITEBYTECODE=1
 START=$(date +%s)
 
-LEAN_FILES="Erdos167Split.lean Erdos167Split/*.lean Erdos167Split/CardNine/*.lean Audit.lean"
+LEAN_FILES="Erdos167Split.lean Erdos167Split/*.lean Erdos167Split/CardNine/*.lean Erdos167Split/CardTen/*.lean Audit.lean"
 
 echo "== 1. Source scan =="
 "$PY" -I - $LEAN_FILES <<'PYEOF'
@@ -91,6 +91,38 @@ for name, ax in rows:
     if extra:
         sys.exit(f"audit: {name} uses {sorted(extra)}")
 required = {
+    "Erdos167.CardTen.dbtl_of_card_eq_ten",
+    "Erdos167.CardTen.dbtl_of_card_le_ten",
+    "Erdos167.CardTen.erdos_167_split_card_le_ten",
+    "Erdos167.CardTen.erdos_167_split_card_le_ten_set",
+    "Erdos167.CardTen.boundaryGraph",
+    "Erdos167.CardTen.tightGraph",
+    "Erdos167.CardTen.boundarySize",
+    "Erdos167.CardTen.tightSize",
+    "Erdos167.CardTen.boundaryPacking",
+    "Erdos167.CardTen.boundaryCut",
+    "Erdos167.CardTen.boundaryCounterexample",
+    "Erdos167.CardTen.tightPacking",
+    "Erdos167.CardTen.tightEveryCut",
+    "Erdos167.CardTen.tightOptimal",
+    "Erdos167.CardTen.completePacking",
+    "Erdos167.CardTen.sparseGraph",
+    "Erdos167.CardTen.sparseDec",
+    "Erdos167.CardTen.sparseSize",
+    "Erdos167.CardTen.sparseCounterexample",
+    "Erdos167.CardTen.tightDBTL",
+    "Erdos167.OpenGap.dbtl_of_card_eq_twelve_tau_bip_le",
+    "Erdos167.OpenGap.split_graph_tuza_of_card_eq_twelve_tau_bip_le",
+    "Erdos167.OpenGap.dbtl_of_seven_n_gt_eighteen_tau_bip",
+    "Erdos167.OpenGap.split_graph_tuza_of_seven_n_gt_eighteen_tau_bip",
+    "Erdos167.OpenGap.dbtl_of_n_ge_two_tau_bip_ge_75",
+    "Erdos167.OpenGap.split_graph_tuza_of_n_ge_two_tau_bip_ge_75",
+    "Erdos167.OpenGap.dbtl_of_sq_ge_3600_tau_bip",
+    "Erdos167.OpenGap.split_graph_tuza_of_sq_ge_3600_tau_bip",
+    "Erdos167.OpenGap.witness_12",
+    "Erdos167.OpenGap.witness_14",
+    "Erdos167.OpenGap.witness_76",
+    "Erdos167.OpenGap.witness_1802",
     "Erdos167.SplitTuza.split_graph_tuza_of_dbtl",
     "Erdos167.SplitTuza.split_graph_tuza_of_dbtl_spec",
     "Erdos167.SplitTuza.bipartite_konig_cover_and_matching",
