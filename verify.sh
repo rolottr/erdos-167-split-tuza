@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end verification for this repository, from a clean clone:
-#   1. scan of the Lean sources for sorry, admit, native_decide, unsafe and axiom declarations,
+#   1. scan of the Lean sources for sorry, admit, native_decide, unsafe, axiom declarations and set_option,
 #   2. lake build (fails on any error or warning),
 #   3. axiom audit of the public theorems (only propext, Classical.choice, Quot.sound allowed),
 #   4. nauty 2.8.9 download (SHA-256 checked) and build of the three DBTL checkers,
@@ -46,6 +46,9 @@ patterns = {
     "implemented_by": r"\bimplemented_by\b",
     "extern": r"@\[\s*extern\b",
     "debug.skipKernelTC": r"skipKernelTC",
+    "set_option": r"\bset_option\b",
+    "opaque": r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+)*opaque\s",
+    "ofReduceBool": r"ofReduceBool",
 }
 for path in sys.argv[1:]:
     text = open(path, encoding="utf-8").read()
@@ -57,7 +60,7 @@ for path in sys.argv[1:]:
 if bad:
     print("\n".join(sorted(set(bad))))
     sys.exit(1)
-print(f"source scan OK ({len(sys.argv) - 1} files; no sorry, admit, native_decide, unsafe, axiom)")
+print(f"source scan OK ({len(sys.argv) - 1} files; no sorry, admit, native_decide, unsafe, axiom, set_option)")
 PYEOF
 
 echo "== 2. lake build =="
@@ -98,6 +101,20 @@ required = {
     "Erdos167.SplitTuza.isTrianglePacking_eq_spec",
     "Erdos167.SplitTuza.canBeMadeTriangleFree_eq_spec",
     "Erdos167.SplitTuza.isSplitGraph_eq_spec",
+    "Erdos167.CardSeven.erdos_167_split_card_le_seven",
+    "Erdos167.CardSeven.dbtl_of_card_le_seven",
+    "Erdos167.CardSeven.dbtl_of_card_eq_seven",
+    "Erdos167.CardSeven.mono_deletion",
+    "Erdos167.CardSeven.dense_leaf_floor",
+    "Erdos167.CardSeven.dense_leaf_mono_le_packing",
+    "Erdos167.CardSeven.dense_leaf_equalities",
+    "Erdos167.CardSeven.dense_leaf_bound",
+    "Erdos167.CardSeven.dbtl_of_dense_leaf",
+    "Erdos167.CardSeven.dense_leaf_top_four",
+    "Erdos167.CardSeven.cutEqIntegralPrep",
+    "Erdos167.CardSeven.dbtlEqIntegralPrep",
+    "Erdos167.CardSeven.dbtlEqFurediPrep",
+    "Erdos167.CardSeven.dbtlEqRegime3Prep",
 }
 missing = sorted(required - {n for n, _ in rows})
 if missing:

@@ -1,8 +1,8 @@
 # Tuza's conjecture for split graphs with clique part of size at most 11
 
-Version 1.0.0. A computer-assisted partial result on Erdős Problem #167 (Tuza's conjecture): the inequality $\tau_3(G) \le 2\nu_3(G)$ holds for every finite split graph $G$ whose vertex set splits into a clique $K$ with $|K| \le 11$ and an independent set (in particular for every split graph of clique number at most 11), by a Lean-verified reduction to a property of dense graphs on at most 11 vertices that was checked exhaustively by three computer programs from two AI model families.
+Version 1.1.0. A computer-assisted partial result on Erdős Problem #167 (Tuza's conjecture): the inequality $\tau_3(G) \le 2\nu_3(G)$ holds for every finite split graph $G$ whose vertex set splits into a clique $K$ with $|K| \le 11$ and an independent set (in particular for every split graph of clique number at most 11), by a Lean-verified reduction to a property of dense graphs on at most 11 vertices. Lean proves that property for dense graphs on at most 7 vertices, so the case $|K| \le 7$ is proved entirely in Lean. For 8 to 11 vertices the property was checked exhaustively by three computer programs from two AI model families.
 
-Only the reduction, and the case $|K| \le 6$, are checked by Lean 4 (`v4.34.1`, Mathlib `v4.34.1`). The dense-graph property for orders 7 to 11, the transfer from one graph per isomorphism class to all graphs, and the trust in nauty `geng` and in the C and C++ checkers are not formally verified. That part rests on the agreement of the three programs, which share `geng` as a dependency.
+Only the reduction, and the case $|K| \le 7$, are checked by Lean 4 (`v4.34.1`, Mathlib `v4.34.1`). The case $|K| \le 7$ is not a new theorem: it is contained in a result reported earlier by Uyar (see [Clique part at most 7 in Lean](#clique-part-at-most-7-in-lean)). The dense-graph property for orders 8 to 11, the transfer from one graph per isomorphism class to all graphs, and the trust in nauty `geng` and in the C and C++ checkers are not formally verified. That part rests on the agreement of the three programs, which share `geng` as a dependency.
 
 Tuza's conjecture is open. This repository does not prove it in general, and it does not prove it for all split graphs. Section [What is not claimed](#what-is-not-claimed) lists the limits.
 
@@ -56,11 +56,14 @@ Within this proof strategy every dense graph on $K$ is needed: for any edge set 
 | Reduction: DBTL on all dense graphs on $K$ implies Tuza's inequality for $G$ (`split_graph_tuza_of_dbtl`) | Lean kernel proof, axioms `propext`, `Classical.choice`, `Quot.sound` only | `Erdos167Split/Reduction.lean` |
 | The reduction stated with the Tuza statement's own definitions (`split_graph_tuza_of_dbtl_spec`) | Lean kernel proof, same axioms. The definitions in `Erdos167Split/Definitions.lean` were compared line by line with formal-conjectures (see below) | `Erdos167Split/Statement.lean`, `Erdos167Split/Definitions.lean` |
 | DBTL for every dense graph on at most 6 vertices, hence the theorem for $\lvert K \rvert \le 6$ (`dbtl_of_card_le_six`, `erdos_167_split_card_le_six`) | Lean kernel proof without enumeration, same axioms. Already implied mathematically by the treewidth result of Botler, Fernandes and Gutiérrez | `Erdos167Split/Reduction.lean` |
-| DBTL($n$) for every $n \le 11$ (0 violations among 509,498,932 dense graphs at $n = 11$) | Exhaustive computation by three programs from two model families (one Claude, two Codex), all three using nauty `geng`. Not certified in Lean | `checkers/` |
+| DBTL for every dense graph on at most 7 vertices, hence the theorem for $\lvert K \rvert \le 7$ with the Tuza statement's own definitions (`dbtl_of_card_eq_seven`, `dbtl_of_card_le_seven`, `erdos_167_split_card_le_seven`) | Lean kernel proof, same axioms. Covers every graph on the vertex set, so no isomorphism step is needed. Not a new theorem (implied by Uyar's reported $\lvert K \rvert \le 8$ result) | `Erdos167Split/CardSeven.lean` |
+| Dense-leaf criterion: $4(m - 3\nu_3) > (n-1)^2 + 4$ implies $\tau_{\mathrm{bip}} = \tau_3 = \nu_3$ | Lean kernel proof, same axioms. A formalised consequence of known ideas | `Erdos167Split/CardSeven.lean` |
+| DBTL($n$) for $8 \le n \le 11$ (0 violations among 509,498,932 dense graphs at $n = 11$) | Exhaustive computation by three programs from two model families (one Claude, two Codex), all three using nauty `geng`. Not certified in Lean. The programs also check $n \le 7$, which Lean now covers | `checkers/` |
 | Graph counts: all graphs and dense graphs for each $n \le 11$ | The three programs, and equal to the values computed from OEIS A000088 and A008406 | `checkers/README.md` |
 | The 52 dense graphs with $\tau_{\mathrm{bip}} = 2\nu_3 > 0$ on at most 11 vertices are equality cases | Recorded witnesses (cut, packing, cover) plus a Python verifier that recomputes the optima. This checks the listed graphs only. That the list is complete, and that DBTL holds for the other graphs, comes from the enumeration | `checkers/census_checker/` |
-| DBTL($n$) for every graph on $\lvert K \rvert$ vertices follows from DBTL for one graph per isomorphism class | Paper argument (above), not in Lean | this file, the note |
-| The theorem for $\lvert K \rvert \le 11$ | Lean reduction plus the computation plus the paper step above | |
+| DBTL($n$) for every graph on $\lvert K \rvert$ vertices follows from DBTL for one graph per isomorphism class (needed for $8 \le \lvert K \rvert \le 11$) | Paper argument (above), not in Lean | this file, the note |
+| The theorem for $\lvert K \rvert \le 7$ | Lean kernel proof from the reduction to the Tuza statement | `Erdos167Split/CardSeven.lean` |
+| The theorem for $8 \le \lvert K \rvert \le 11$ | Lean reduction plus the computation plus the paper step above | |
 
 The trusted base of the computation is nauty 2.8.9 `geng` (as the generator of isomorphism classes), the C and C++ compilers, and the checkers. The three programs are:
 
@@ -94,12 +97,14 @@ At $n = 11$ the programs enumerate only the dense edge range, so the total numbe
 
 - Tuza's conjecture in general. It is open.
 - Tuza's conjecture for split graphs whose clique part has 12 or more vertices (except those that also have a split partition with at most 11 clique vertices). A check of DBTL(12) is running and is not part of this version.
-- A Lean certificate of the enumeration. Lean checks the reduction only. The step from the computation to the Lean hypothesis (isomorphism invariance and completeness of `geng`) is a paper argument.
+- A Lean certificate of the enumeration. For $8 \le |K| \le 11$ Lean checks the reduction only. The step from the computation to the Lean hypothesis (isomorphism invariance and completeness of `geng`) is a paper argument.
 - An independent check of orders 9 to 11 by a program that does not use `geng`. The validation of this release ran its own generator-free checker only up to order 8. For orders 9 to 11 the evidence is the agreement of the three programs, which all use `geng`, together with the agreement of their graph counts with OEIS.
 - That the reduction method is new. Zeng's preprint (below) has a maximum-cut criterion, and Traverso Gianini's work a "residual cut implication", that may be related. We have not read either in full. Uyar's deposit (below) uses König duality for split graphs in a similar way.
 - Priority for $|K| \le 8$. Uyar reported that range earlier, in Lean (see below).
 - That DBTL holds for every $n$, or that DBTL is necessary for split-graph Tuza. DBTL($n$) for all $n$ would imply Tuza's conjecture for every graph with more than half of all possible edges.
 - Novelty of the case $|K| \le 6$, which follows from the result of Botler, Fernandes and Gutiérrez. It is new only as a Lean proof.
+- Novelty of the case $|K| \le 7$. It is a special case of Uyar's reported $|K| \le 8$ theorem, and its $K_8$-free part follows from Botler, Fernandes and Gutiérrez. It is a Lean formalisation with the formal-conjectures definitions, not a new theorem.
+- That the dense-leaf criterion is a new extremal result. It is a formalised consequence of known ideas, in particular the exchange argument of Liu and Zeng.
 
 ## Prior work
 
@@ -118,7 +123,7 @@ These are the earlier results we found on Tuza's conjecture for split graphs and
 
 Results on other classes, none of which contains the split graphs with $|K| \le 11$ (a split graph with small $K$ can have unbounded degree and few edges relative to its order). All are 2026 preprints, not peer reviewed as far as we know:
 
-- Z. Liu and Q. Zeng, *Tuza's conjecture under an edge-count condition*, [arXiv:2610.15539](https://arxiv.org/abs/2610.15539): every sufficiently large $n$-vertex graph with at least $n^2/4 - cn$ edges, for each fixed $c < 2$.
+- Z. Liu and Q. Zeng, *Tuza's conjecture under an edge-count condition*, [arXiv:2610.15539](https://arxiv.org/abs/2610.15539): every sufficiently large $n$-vertex graph with at least $n^2/4 - cn$ edges, for each fixed $c < 2$. Equation (16) in its Section 3 states that no triangle of a maximum packing lies inside one side of a bipartition of the remaining graph, proved by exchanging one packed triangle for two. Our dense-leaf proof uses this exchange.
 - A. Gupta, *Tuza's conjecture for graphs of maximum degree at most seven*, [arXiv:2608.06538](https://arxiv.org/abs/2608.06538).
 - A. Kandasamy, *Tuza's conjecture for graphs of maximum degree at most 10*, [arXiv:2610.15269](https://arxiv.org/abs/2610.15269).
 - Y. Tsujimura, *Triangle-overlap cores and density bounds for Tuza's conjecture*, [arXiv:2611.11128](https://arxiv.org/abs/2611.11128): conditions on the number of triangles per edge and on the average degree.
@@ -127,9 +132,23 @@ Results on other classes, none of which contains the split graphs with $|K| \le 
 
 The Lean statement of Tuza's conjecture follows [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures): `SimpleGraph.IsTrianglePacking`, `SimpleGraph.CanBeMadeTriangleFree` and the statement of `Erdos167.erdos_167` in `Erdos167Split/Definitions.lean` have the same text as [`FormalConjectures/ErdosProblems/167.lean`](https://github.com/google-deepmind/formal-conjectures/blob/394fe6236e0e054ec805ded296291503484045c5/FormalConjectures/ErdosProblems/167.lean) and [`FormalConjecturesForMathlib/Combinatorics/SimpleGraph/Clique.lean`](https://github.com/google-deepmind/formal-conjectures/blob/394fe6236e0e054ec805ded296291503484045c5/FormalConjecturesForMathlib/Combinatorics/SimpleGraph/Clique.lean) at commit `394fe62` (17 December 2026). This was checked by comparing the text, not by a Lean proof: this repository depends on Mathlib only.
 
+## Clique part at most 7 in Lean
+
+We give a Lean 4 proof, using Mathlib and checked by the Lean kernel with only the standard axioms, that Tuza's inequality τ(G) ≤ 2ν(G) holds for every finite split graph that has a split partition whose clique part has at most 7 vertices. The statement is stated with the definitions of Erdős Problem 167 in google-deepmind/formal-conjectures. The result itself is not new. It is a special case of the clique-part-at-most-8 theorem reported, with a separate Lean proof, by A. Uyar (Zenodo, 3 December 2026, https://doi.org/10.5281/zenodo.24765086), and its K₈-free part also follows from Botler, Fernandes and Gutiérrez (https://arxiv.org/abs/2002.07925). Our proof goes through a different intermediate lemma, also formalised: every graph on 7 vertices with at least 11 edges can be made bipartite by deleting at most twice as many edges as its maximum number of edge-disjoint triangles.
+
+The Lean theorem is `Erdos167.CardSeven.erdos_167_split_card_le_seven`. It combines the reduction with `dbtl_of_card_le_seven`. The seven-vertex lemma is proved for every graph on a 7-element vertex type, so no isomorphism step and no external program is involved for $|K| \le 7$.
+
+## Dense-leaf criterion
+
+We also formalise an elementary sufficient condition for equality in Tuza's problem. Let a graph have n vertices, m edges and maximum number ν of edge-disjoint triangles. If 4(m − 3ν) > (n − 1)² + 4, then ν equals both the minimum number of edges meeting all triangles and the minimum number of edges whose deletion makes the graph bipartite. This holds in particular when m > n(n − 1)/4 and n ≥ 12ν + 4. K₄ shows that (n − 1)² + 4 cannot be lowered to (n − 1)² + 3. The proof combines the standard edge bound for non-bipartite triangle-free graphs with an exchange argument of the type used by Liu and Zeng (https://arxiv.org/abs/2610.15539). We present it as a formalised consequence of known ideas, not as a new extremal result.
+
+The idea of the proof: delete the $3\nu$ edges of a maximum packing $P$. What is left is triangle-free (a triangle could be added to $P$) and has more than $(n-1)^2/4 + 1$ edges, so it is bipartite, with sides $X$ and $Y$. Any two vertices on one side have at least two common neighbours in the remaining graph. If a triangle $abc$ of $P$ had all three vertices on one side, then $abw$ and $acw'$, for distinct common neighbours $w$ of $a, b$ and $w'$ of $a, c$, would replace it and give a larger packing. So every triangle of $P$ has exactly one monochromatic edge for $(X, Y)$, and these are all the monochromatic edges. Hence $\tau_{\mathrm{bip}} \le \nu \le \tau_3 \le \tau_{\mathrm{bip}}$.
+
 ## Lean theorems
 
-All names are in namespace `Erdos167.SplitTuza` unless stated. Every theorem depends only on `propext`, `Classical.choice` and `Quot.sound` (checked by `Audit.lean`).
+### Namespace `Erdos167.SplitTuza` (version 1.0.0, unchanged)
+
+All names in this table are in namespace `Erdos167.SplitTuza`. Every theorem depends only on `propext`, `Classical.choice` and `Quot.sound` (checked by `Audit.lean`).
 
 | Lean name | Statement |
 |---|---|
@@ -144,6 +163,31 @@ All names are in namespace `Erdos167.SplitTuza` unless stated. Every theorem dep
 
 `Erdos167Split/Reduction.lean` is the development file `Erdos167DBTLPrep.lean` with the namespace `Erdos167.DBTLPrep` renamed to `Erdos167.SplitTuza` and some documentation comments rewritten. After removing comments, the two files differ only in the `namespace` and `end` lines. `Erdos167Split/Definitions.lean` is unchanged from the development file `Erdos167Def.lean`.
 
+### Namespace `Erdos167.CardSeven` (new in 1.1.0)
+
+Notation: $H$ is a finite graph with $n$ vertices and $m$ edges, $\nu_3(H)$ is `Erdos167.trianglePackingNumber H` (the maximum size of an edge-disjoint triangle packing), $\tau_3(H)$ is `Erdos167.triangleTransversalNumber H`, and for a vertex set $A$, $\mathrm{mono}(A)$ is the number of edges of $H$ with both ends in $A$ or both outside $A$ (`(H.edgeFinset \ cutEdges H A).card`). `SatisfiesDBTL`, `cutEdges` and `IsTrianglePacking` inside $H$-statements are those of `Erdos167.DBTLPrep`. The natural-number subtractions $m - 3\nu_3$ and $n - 1$ are harmless here: $m \ge 3\nu_3$ always, and the hypotheses fail for $n = 0$. Every theorem depends only on `propext`, `Classical.choice` and `Quot.sound` (checked by `Audit.lean`).
+
+| Lean name | Statement in plain mathematics |
+|---|---|
+| `erdos_167_split_card_le_seven` | Let $G$ be a finite graph and $K$ a set of at most 7 vertices such that $K$ is a clique and its complement is independent. If every edge-disjoint triangle packing of $G$ has at most $k$ triangles, then $G$ can be made triangle-free by deleting at most $2k$ edges. Stated with `SimpleGraph.IsTrianglePacking` and `SimpleGraph.CanBeMadeTriangleFree` of `Erdos167Split/Definitions.lean` |
+| `dbtl_of_card_le_seven` | Every graph $H$ on $n \le 7$ vertices with $2m > \binom{n}{2}$ satisfies DBTL: some vertex set $A$ and edge-disjoint triangle packing $P$ have $\mathrm{mono}(A) \le 2\lvert P \rvert$ |
+| `dbtl_of_card_eq_seven` | The same for $n = 7$ exactly, that is, for every graph on 7 vertices with at least 11 edges |
+| `mono_deletion` | For every vertex set $A$, $H$ can be made triangle-free by deleting $\mathrm{mono}(A)$ edges (the monochromatic ones). So $\tau_3 \le \tau_{\mathrm{bip}}$ |
+| `dense_leaf_floor` | If $P$ is an edge-disjoint triangle packing with $\lvert P \rvert = \nu_3(H)$ and $(n-1)^2 + 4 < 4(m - 3\lvert P \rvert)$, then some vertex set $A$ has $\mathrm{mono}(A) \le \lvert P \rvert$ |
+| `dense_leaf_mono_le_packing` | The same conclusion under the hypothesis $(n-1)^2 + 8 \le 4(m - 3\lvert P \rvert)$ |
+| `dense_leaf_equalities` | If $(n-1)^2 + 4 < 4(m - 3\nu_3)$, then some $A$ has $\mathrm{mono}(A) = \nu_3$, every $A$ has $\mathrm{mono}(A) \ge \nu_3$, $H$ can be made triangle-free by deleting $\nu_3$ edges, and $\tau_3 = \nu_3$. So $\tau_{\mathrm{bip}} = \tau_3 = \nu_3$ |
+| `dense_leaf_bound` | If $2m > \binom{n}{2}$ and $n \ge 12\nu_3 + 4$, then $(n-1)^2 + 4 < 4(m - 3\nu_3)$ |
+| `dbtl_of_dense_leaf` | If $2m > \binom{n}{2}$ and $n \ge 12\nu_3 + 4$, then $H$ satisfies DBTL |
+| `dense_leaf_top_four` | For $K_4$: $4(m - 3\nu_3) = (4-1)^2 + 3$, every $A$ has $\mathrm{mono}(A) \ge 2$, and some $A$ has $\mathrm{mono}(A) = 2$. So $\tau_{\mathrm{bip}}(K_4) = 2 > 1 = \nu_3(K_4)$, and the constant 4 in the criterion cannot be replaced by 3 |
+| `cutEqIntegralPrep` | `cutEdges` of `Erdos167Split/IntegralPrep.lean` equals `cutEdges` of `Erdos167Split/DBTLPrep.lean` |
+| `dbtlEqIntegralPrep` | `SatisfiesDBTL` of `IntegralPrep` equals `SatisfiesDBTL` of `DBTLPrep` |
+| `dbtlEqFurediPrep` | `SatisfiesDBTL` of `FurediPrep` equals `SatisfiesDBTL` of `DBTLPrep` |
+| `dbtlEqRegime3Prep` | `SatisfiesDBTL` of `Regime3Prep` equals `SatisfiesDBTL` of `DBTLPrep` |
+
+`Erdos167Split/CardSeven.lean` is the development file `Erdos167CardSeven.lean` with its five import lines changed to the module names of this repository and a header comment added. `Erdos167Split/IntegralPrep.lean`, `FurediPrep.lean` and `Regime3Prep.lean` are development files with only their header comment rewritten. These three supporting modules contain further lemmas (for example fractional bounds and Tuza's inequality for $\nu_3 \le 1$). The kernel checks them as part of the build, but only the declarations listed in `Audit.lean` are claims of this repository.
+
+`Erdos167Split/DBTLPrep.lean` has the same Lean code as `Erdos167Split/Reduction.lean` under the original namespace `Erdos167.DBTLPrep` (only the header comment differs from the development file). The two files are kept side by side because `CardSeven.lean` and the statements of its theorems use the names `Erdos167.DBTLPrep.SatisfiesDBTL` and `Erdos167.DBTLPrep.cutEdges`. Renaming them to `Erdos167.SplitTuza` would have changed either the validated statements of `CardSeven` or the names of version 1.0.0. The 21 public declarations of the two namespaces have the same statements up to the namespace (checked by printing them). `Erdos167Split/Definitions.lean` is byte-identical to the development file `Erdos167Def.lean` that `CardSeven.lean` imports, so it is reused, not duplicated.
+
 ## Repository layout
 
 | Path | Content |
@@ -152,6 +196,9 @@ All names are in namespace `Erdos167.SplitTuza` unless stated. Every theorem dep
 | `Erdos167Split/Definitions.lean` | Statement of Tuza's conjecture and its definitions (text as in formal-conjectures), with basic lemmas |
 | `Erdos167Split/Reduction.lean` | König's theorem, the reduction, DBTL for at most 6 vertices |
 | `Erdos167Split/Statement.lean` | The reduction restated with the definitions of `Definitions.lean` |
+| `Erdos167Split/CardSeven.lean` | DBTL for at most 7 vertices, the theorem for $\lvert K \rvert \le 7$, the dense-leaf criterion |
+| `Erdos167Split/DBTLPrep.lean` | The code of `Reduction.lean` under the namespace `Erdos167.DBTLPrep`, used by `CardSeven.lean` |
+| `Erdos167Split/IntegralPrep.lean`, `FurediPrep.lean`, `Regime3Prep.lean` | Supporting lemmas imported by `CardSeven.lean` |
 | `Audit.lean` | `#print axioms` for the public theorems |
 | `checkers/` | The three DBTL checkers, their tests, expected counts, recorded outputs and equality witnesses (see `checkers/README.md`) |
 | `paper/` | Short note with the theorem, the proof of the reduction and the computation |
@@ -170,7 +217,7 @@ lake exe cache get   # download the prebuilt Mathlib for the pinned version
 
 `verify.sh` runs `lake exe cache get` itself when Mathlib is missing. It then:
 
-1. scans the Lean sources for `sorry`, `admit`, `native_decide`, `unsafe`, `axiom` declarations, `implemented_by` and `extern`, outside comments,
+1. scans the Lean sources for `sorry`, `admit`, `native_decide`, `unsafe`, `axiom` and `opaque` declarations, `implemented_by`, `extern`, `ofReduceBool` and `set_option`, outside comments,
 2. runs `lake build` and fails on any error or warning,
 3. runs `lake env lean Audit.lean` and fails unless every listed theorem uses only `propext`, `Classical.choice` and `Quot.sound`,
 4. downloads nauty 2.8.9 (checking its SHA-256) and builds `geng` and the three checkers,
@@ -203,9 +250,18 @@ Authored and maintained by Nicolas Fernando Martini (nmartini.dev@gmail.com). Th
 - The first checker (`checkers/graph6_checker/`) and an independent audit of the reduction, including a hand re-derivation and a Lean check against the specification definitions, were done by Claude Opus 5.5.
 - The second checker (`checkers/geng_callback_checker/`) and a second independent re-derivation of the reduction were done by Codex (GPT-6), without access to the first checker's code.
 - The third checker (`checkers/census_checker/`), the equality witnesses and a cross-check of the first checker's counts were done by Codex (GPT-6), with access to the first checker's Python reference, summary and Lean bridge.
+- `Erdos167Split/CardSeven.lean` and its supporting modules (new in 1.1.0) were written by AI agents of the same multi-agent setup. A separate Claude Opus 5.5 session validated them before release: it rebuilt them from a clean tree, checked the axioms of all 14 public declarations, read their statements, re-derived the dense-leaf proof by hand and checked the prior work. It asked for the wording used in the sections on the clique part at most 7 and the dense-leaf criterion.
 - Claude Opus 5.5 assembled this repository, wrote the restatement file `Erdos167Split/Statement.lean`, the scripts around the checkers, `checkers/census_checker/verify_certificates.py` and the note, and reran the first checker at order 11.
 
 The Lean results are checked by the Lean kernel with standard axioms only. The computation is checked by three programs, not by Lean. No independent human review is recorded. Before publication a separate Claude Opus 5.5 session validated the release: it read the code of the three checkers against the Lean statement (without running them), re-derived the reduction and the isomorphism step, recomputed DBTL up to order 8 with its own program without `geng`, and checked the prior work. It found no mathematical error and asked for wording fixes, which are applied here.
+
+## Changes in 1.1.0
+
+- Added `Erdos167Split/CardSeven.lean` (namespace `Erdos167.CardSeven`, 14 public theorems) and the four modules it imports: `DBTLPrep.lean`, `IntegralPrep.lean`, `FurediPrep.lean`, `Regime3Prep.lean`. Lean now proves DBTL for at most 7 vertices and the theorem for $|K| \le 7$, and the dense-leaf criterion.
+- `Audit.lean` and `verify.sh` audit the 14 new theorems. The source scan of `verify.sh` also rejects `set_option`, `opaque` declarations and `ofReduceBool`.
+- The evidence table, the first paragraph, the Lean theorem list, "What is not claimed" and the provenance were updated. The theorem for $9 \le |K| \le 11$, the computation, the checkers and their recorded outputs are unchanged.
+- The names and statements of all theorems of version 1.0.0 are unchanged (checked by printing every public declaration of `Definitions.lean`, `Reduction.lean` and `Statement.lean` before and after).
+- The note in `paper/` is unchanged. It describes the Lean coverage of version 1.0.0 ($|K| \le 6$).
 
 ## Citation
 

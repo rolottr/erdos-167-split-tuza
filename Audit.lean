@@ -28,6 +28,22 @@ example : Prop := Erdos167.erdos_167_split_stmt
 #print axioms Erdos167.SplitTuza.split_graph_tuza_of_dbtl_spec
 #print axioms Erdos167.SplitTuza.erdos_167_split_card_le_six_spec
 
+-- Clique part at most 7 and the dense-leaf criterion (Erdos167Split/CardSeven.lean)
+#print axioms Erdos167.CardSeven.erdos_167_split_card_le_seven
+#print axioms Erdos167.CardSeven.dbtl_of_card_le_seven
+#print axioms Erdos167.CardSeven.dbtl_of_card_eq_seven
+#print axioms Erdos167.CardSeven.mono_deletion
+#print axioms Erdos167.CardSeven.dense_leaf_floor
+#print axioms Erdos167.CardSeven.dense_leaf_mono_le_packing
+#print axioms Erdos167.CardSeven.dense_leaf_equalities
+#print axioms Erdos167.CardSeven.dense_leaf_bound
+#print axioms Erdos167.CardSeven.dbtl_of_dense_leaf
+#print axioms Erdos167.CardSeven.dense_leaf_top_four
+#print axioms Erdos167.CardSeven.cutEqIntegralPrep
+#print axioms Erdos167.CardSeven.dbtlEqIntegralPrep
+#print axioms Erdos167.CardSeven.dbtlEqFurediPrep
+#print axioms Erdos167.CardSeven.dbtlEqRegime3Prep
+
 -- Basic facts about the specification (Erdos167Split/Definitions.lean)
 #print axioms Erdos167.erdos_167_split_of_stmt
 #print axioms Erdos167.erdos_167_three_mul

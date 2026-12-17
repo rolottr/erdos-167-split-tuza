@@ -1,3 +1,8 @@
 import Erdos167Split.Definitions
 import Erdos167Split.Reduction
 import Erdos167Split.Statement
+import Erdos167Split.DBTLPrep
+import Erdos167Split.IntegralPrep
+import Erdos167Split.FurediPrep
+import Erdos167Split.Regime3Prep
+import Erdos167Split.CardSeven
