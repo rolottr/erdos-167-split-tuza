@@ -205,6 +205,18 @@ example : Prop := Erdos167.erdos_167_split_stmt
 #print axioms Erdos167.OpenGap.witness_20
 #print axioms Erdos167.OpenGap.witness_202
 
+-- The residual reduction (Erdos167Split/ResidualReduction.lean), new in 1.5.0; preliminary: the statement was read by a separate session, no human review
+#print axioms Erdos167.SplitTuza.split_graph_tuza_of_residual
+#print axioms Erdos167.SplitTuza.split_graph_tuza_of_residual_spec
+#print axioms Erdos167.SplitTuza.transversal_le_two_mul_packing_of_residual
+#print axioms Erdos167.SplitTuza.exists_cut_of_satisfiesResidualCut
+#print axioms Erdos167.SplitTuza.satisfiesResidualCut_of_exists_cut
+#print axioms Erdos167.SplitTuza.satisfiesResidualCut_of_dbtl
+#print axioms Erdos167.SplitTuza.split_graph_tuza_of_dbtl_of_residual
+#print axioms Erdos167.SplitTuza.satisfiesResidualCut_of_induced
+#print axioms Erdos167.SplitTuza.satisfiesResidualCut_of_card_le_six
+#print axioms Erdos167.SplitTuza.transversal_le_two_mul_packing_of_card_le_six
+
 -- Include generated declarations and certificate internals in the same axiom check.
 open Lean in
 run_cmd do

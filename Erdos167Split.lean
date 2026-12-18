@@ -14,3 +14,4 @@ import Erdos167Split.CardTen
 import Erdos167Split.OpenGapExt
 import Erdos167Split.BlockGluing
 import Erdos167Split.OpenGapExt2
+import Erdos167Split.ResidualReduction

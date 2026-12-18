@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Tuza's conjecture for split graphs with clique part of size at most 11 (computer-assisted)"
+title: "Tuza's conjecture for split graphs with clique part of size at most 15 (computer-assisted)"
 type: software
-version: 1.4.0
+version: 1.5.0
 date-released: 2026-12-18
 license: Apache-2.0
 repository-code: "https://github.com/rolottr/erdos-167-split-tuza"
@@ -13,9 +13,9 @@ authors:
 abstract: >-
   A computer-assisted partial result on Erdős Problem #167 (Tuza's
   conjecture): tau_3(G) <= 2 nu_3(G) holds for every finite split graph G
-  with a split partition whose clique part K has |K| <= 11 and whose
+  with a split partition whose clique part K has |K| <= 15 and whose
   independent part has any size, in particular for every split graph of
-  clique number at most 11. A reduction to a property of dense graphs on
+  clique number at most 15. A reduction to a property of dense graphs on
   |K| vertices (DBTL) is proved in Lean 4 (v4.34.1, Mathlib v4.34.1), as is
   DBTL through order 10. This gives Tuza's inequality through clique part 10
   entirely in Lean. Uyar first reported a Lean proof through clique part 8
@@ -30,13 +30,20 @@ abstract: >-
   constants (400 b <= n^2; 2 b <= n from n = 19), and reports an exhaustive
   computation at order 12 by two programs with no violation among
   74,542,499,789 dense graphs on 12 vertices. The order-12 result is not a
-  Lean theorem. Traverso Gianini’s draft dated
+  Lean theorem. Version 1.5.0 adds a Lean proof of the residual reduction
+  (a reduction due to Traverso Gianini, proved here again on this
+  repository's definitions) and reports the check of its hypothesis, the
+  residual statement R(n), at orders 13, 14 and 15 by two exhaustive programs
+  from one AI model family (Codex GPT-6), with no violation; the sources of
+  the two programs are included. Orders 11 to 15 are not Lean theorems.
+  Traverso Gianini’s draft dated
   3 December 2026 already claims the split-graph inequality through clique
   part 14 by a computer-assisted argument, and his registered results
   (Palomar registry PALOMAR-2026-12-04-000062) include the eventual theorem
   for large clique parts and the residual cut inequality; the cut statement for
   large dense graphs and its fractional version are his. This work
-  independently confirms the overlapping range through clique part 11 via DBTL. The range |K| <= 8
+  independently confirms the overlapping range: through clique part 12 via
+  DBTL, and clique parts 13 and 14 via the residual statement. The range |K| <= 8
   was reported earlier by A. Uyar (Zenodo 10.5281/zenodo.24765086, not peer
   reviewed). Tuza's conjecture remains open, also for split graphs in
   general.

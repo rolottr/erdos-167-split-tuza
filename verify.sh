@@ -32,8 +32,8 @@ export PYTHONDONTWRITEBYTECODE=1
 START=$(date +%s)
 
 LEAN_FILES="Erdos167Split.lean Erdos167Split/*.lean Erdos167Split/CardNine/*.lean Erdos167Split/CardTen/*.lean Audit.lean"
-# The modules added in 1.4.0 must be present, so that the scan below covers them.
-for f in Erdos167Split/BlockGluing.lean Erdos167Split/OpenGapExt2.lean; do
+# The modules added in 1.4.0 and 1.5.0 must be present, so that the scan below covers them.
+for f in Erdos167Split/BlockGluing.lean Erdos167Split/OpenGapExt2.lean Erdos167Split/ResidualReduction.lean; do
   [ -s "$f" ] || fail "$f is missing"
 done
 
@@ -264,6 +264,17 @@ required = {
     "Erdos167.OpenGap.witness_13",
     "Erdos167.OpenGap.witness_20",
     "Erdos167.OpenGap.witness_202",
+    # 1.5.0: residual reduction
+    "Erdos167.SplitTuza.split_graph_tuza_of_residual",
+    "Erdos167.SplitTuza.split_graph_tuza_of_residual_spec",
+    "Erdos167.SplitTuza.transversal_le_two_mul_packing_of_residual",
+    "Erdos167.SplitTuza.exists_cut_of_satisfiesResidualCut",
+    "Erdos167.SplitTuza.satisfiesResidualCut_of_exists_cut",
+    "Erdos167.SplitTuza.satisfiesResidualCut_of_dbtl",
+    "Erdos167.SplitTuza.split_graph_tuza_of_dbtl_of_residual",
+    "Erdos167.SplitTuza.satisfiesResidualCut_of_induced",
+    "Erdos167.SplitTuza.satisfiesResidualCut_of_card_le_six",
+    "Erdos167.SplitTuza.transversal_le_two_mul_packing_of_card_le_six",
 }
 missing = sorted(required - {n for n, _ in rows})
 if missing:

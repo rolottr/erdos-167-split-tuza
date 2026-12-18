@@ -80,3 +80,7 @@ Measured for this release. Laptop: Apple Silicon Mac, Apple clang. Server: Linux
 | 11 | 445 s wall, 4 processes, plain pipeline with `-t`; 867 s through `run_order.sh` (with stream checksums) | 65 s wall through `run_order.sh`, 4 classes | 552 s wall through `run_order.sh`, 32 classes 4 at a time |
 
 The rerun of the graph6 checker at order 11 is in `graph6_checker/results/order11_rerun.txt`. The callback checker's original order-11 outputs are in `geng_callback_checker/results/`, the census checker's in `census_checker/results/slices.json`.
+
+## The two residual checkers
+
+`residual_first/` and `residual_second/` are two further programs, written by Codex (GPT-6) agents, for the residual statement R($n$) at orders 10 to 15 (see the top-level `README.md`, section "Orders 13, 14 and 15 by computation"). They are separate from the three-program check above and `verify.sh` does not run them. Each has its own README with build instructions and a small-order control.

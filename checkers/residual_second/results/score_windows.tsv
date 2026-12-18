@@ -1,0 +1,4 @@
+order	name	inclusive_scores	remainder_band	permitted_edge_counts
+14	n14strong	44-45	0-35	22,23,24,25,26,27,28,29,30,31,32,33,34,35
+15	n15strong34	51-52	34-42	34,35,36,37,38,39,40,41,42
+15	n15strong31	51-52	31-33	31,32,33

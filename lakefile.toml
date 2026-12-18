@@ -1,5 +1,5 @@
 name = "erdos_167_split_tuza"
-version = "1.4.0"
+version = "1.5.0"
 defaultTargets = ["Erdos167Split", "Audit"]
 
 [leanOptions]

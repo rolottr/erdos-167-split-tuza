@@ -12,6 +12,9 @@ checkers/graph6_checker/dbtl_check
 checkers/geng_callback_checker/check
 checkers/census_checker/scan
 checkers/census_checker/callback.o
+# build products of the two residual checkers
+checkers/residual_first/check
+checkers/residual_second/work/
 # LaTeX build by-products
 *.aux
 *.log
