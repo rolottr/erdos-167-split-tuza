@@ -165,6 +165,46 @@ example : Prop := Erdos167.erdos_167_split_stmt
 #print axioms Erdos167.OpenGap.witness_76
 #print axioms Erdos167.OpenGap.witness_1802
 
+-- Block gluing (Erdos167Split/BlockGluing.lean), new in 1.4.0; preliminary: statements checked separately, wording review may follow
+#print axioms Erdos167.BlockGluing.bestCut
+#print axioms Erdos167.BlockGluing.cutBound
+#print axioms Erdos167.BlockGluing.bestPack
+#print axioms Erdos167.BlockGluing.packBound
+#print axioms Erdos167.BlockGluing.dbtl_iff
+#print axioms Erdos167.BlockGluing.cross_mem
+#print axioms Erdos167.BlockGluing.edge_sum
+#print axioms Erdos167.BlockGluing.cut_two
+#print axioms Erdos167.BlockGluing.pack_two
+#print axioms Erdos167.BlockGluing.glue_two
+#print axioms Erdos167.BlockGluing.blocks
+#print axioms Erdos167.BlockGluing.glue_blocks
+#print axioms Erdos167.BlockGluing.six_cut
+#print axioms Erdos167.BlockGluing.six_pack
+#print axioms Erdos167.BlockGluing.two_cliques_six
+#print axioms Erdos167.BlockGluing.two_Ksix_plus_Mfour
+#print axioms Erdos167.BlockGluing.reserve
+#print axioms Erdos167.BlockGluing.dbtl_iff_mixed
+#print axioms Erdos167.BlockGluing.glue_two_from_dbtl
+#print axioms Erdos167.BlockGluing.dbtl_of_blocked_case
+#print axioms Erdos167.BlockGluing.split_of_blocked_case
+
+-- Six further criteria (Erdos167Split/OpenGapExt2.lean), new in 1.4.0; preliminary: statements checked separately, wording review may follow
+#print axioms Erdos167.OpenGap.dbtl_of_n_ge_two_tau_bip_ge_19
+#print axioms Erdos167.OpenGap.dbtl_of_card_eq_eleven_tau_bip_le
+#print axioms Erdos167.OpenGap.dbtl_of_tau_bip_le_six_margin
+#print axioms Erdos167.OpenGap.dbtl_of_card_ge_thirteen_tau_bip_le_six
+#print axioms Erdos167.OpenGap.dbtl_of_n_ge_two_tau_bip_margin
+#print axioms Erdos167.OpenGap.dbtl_of_sq_ge_400_tau_bip
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_n_ge_two_tau_bip_ge_19
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_sq_ge_400_tau_bip
+#print axioms Erdos167.OpenGap.split_graph_tuza_of_n_ge_two_tau_bip_margin
+#print axioms Erdos167.OpenGap.witness_11
+#print axioms Erdos167.OpenGap.witness_11_b6
+#print axioms Erdos167.OpenGap.witness_12_b6
+#print axioms Erdos167.OpenGap.witness_13
+#print axioms Erdos167.OpenGap.witness_20
+#print axioms Erdos167.OpenGap.witness_202
+
 -- Include generated declarations and certificate internals in the same axiom check.
 open Lean in
 run_cmd do

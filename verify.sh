@@ -32,6 +32,10 @@ export PYTHONDONTWRITEBYTECODE=1
 START=$(date +%s)
 
 LEAN_FILES="Erdos167Split.lean Erdos167Split/*.lean Erdos167Split/CardNine/*.lean Erdos167Split/CardTen/*.lean Audit.lean"
+# The modules added in 1.4.0 must be present, so that the scan below covers them.
+for f in Erdos167Split/BlockGluing.lean Erdos167Split/OpenGapExt2.lean; do
+  [ -s "$f" ] || fail "$f is missing"
+done
 
 echo "== 1. Source scan =="
 "$PY" -I - $LEAN_FILES <<'PYEOF'
@@ -222,6 +226,44 @@ required = {
     "Erdos167.CardNine.sparseDec",
     "Erdos167.CardNine.sparseSize",
     "Erdos167.CardNine.sparseCounterexample",
+    # 1.4.0: block gluing
+    "Erdos167.BlockGluing.bestCut",
+    "Erdos167.BlockGluing.cutBound",
+    "Erdos167.BlockGluing.bestPack",
+    "Erdos167.BlockGluing.packBound",
+    "Erdos167.BlockGluing.dbtl_iff",
+    "Erdos167.BlockGluing.cross_mem",
+    "Erdos167.BlockGluing.edge_sum",
+    "Erdos167.BlockGluing.cut_two",
+    "Erdos167.BlockGluing.pack_two",
+    "Erdos167.BlockGluing.glue_two",
+    "Erdos167.BlockGluing.blocks",
+    "Erdos167.BlockGluing.glue_blocks",
+    "Erdos167.BlockGluing.six_cut",
+    "Erdos167.BlockGluing.six_pack",
+    "Erdos167.BlockGluing.two_cliques_six",
+    "Erdos167.BlockGluing.two_Ksix_plus_Mfour",
+    "Erdos167.BlockGluing.reserve",
+    "Erdos167.BlockGluing.dbtl_iff_mixed",
+    "Erdos167.BlockGluing.glue_two_from_dbtl",
+    "Erdos167.BlockGluing.dbtl_of_blocked_case",
+    "Erdos167.BlockGluing.split_of_blocked_case",
+    # 1.4.0: six further criteria
+    "Erdos167.OpenGap.dbtl_of_n_ge_two_tau_bip_ge_19",
+    "Erdos167.OpenGap.dbtl_of_card_eq_eleven_tau_bip_le",
+    "Erdos167.OpenGap.dbtl_of_tau_bip_le_six_margin",
+    "Erdos167.OpenGap.dbtl_of_card_ge_thirteen_tau_bip_le_six",
+    "Erdos167.OpenGap.dbtl_of_n_ge_two_tau_bip_margin",
+    "Erdos167.OpenGap.dbtl_of_sq_ge_400_tau_bip",
+    "Erdos167.OpenGap.split_graph_tuza_of_n_ge_two_tau_bip_ge_19",
+    "Erdos167.OpenGap.split_graph_tuza_of_sq_ge_400_tau_bip",
+    "Erdos167.OpenGap.split_graph_tuza_of_n_ge_two_tau_bip_margin",
+    "Erdos167.OpenGap.witness_11",
+    "Erdos167.OpenGap.witness_11_b6",
+    "Erdos167.OpenGap.witness_12_b6",
+    "Erdos167.OpenGap.witness_13",
+    "Erdos167.OpenGap.witness_20",
+    "Erdos167.OpenGap.witness_202",
 }
 missing = sorted(required - {n for n, _ in rows})
 if missing:

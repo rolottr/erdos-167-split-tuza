@@ -12,3 +12,5 @@ import Erdos167Split.OpenGap
 import Erdos167Split.C5HomExclusion
 import Erdos167Split.CardTen
 import Erdos167Split.OpenGapExt
+import Erdos167Split.BlockGluing
+import Erdos167Split.OpenGapExt2

@@ -1,10 +1,10 @@
 # Tuza's conjecture for split graphs with clique part of size at most 11
 
-**Version 1.3.0 — preliminary: statements checked independently, wording review may follow.**
+**Version 1.4.0.** Preliminary, statements checked separately, wording review may follow: the block gluing and the six further criteria added in this version. The additions of versions 1.1.0 to 1.3.0 were checked in separate sessions before their release (1.3.0: a separate session of Claude Opus 5.5); see [Provenance](#provenance-and-ai-assistance).
 
-Correction of 17 December 2026: prior-work section updated after an audit of outside claims. No theorem changed.
+Correction of 17 December 2026: prior-work section updated after an audit of outside claims. No theorem changed. That correction is not in the tagged version 1.3.0, whose tag stays on the commit before it; version 1.4.0 contains it.
 
-A computer-assisted partial result on Erdős Problem #167 (Tuza's conjecture): the inequality $\tau_3(G) \le 2\nu_3(G)$ holds for every finite split graph $G$ whose vertex set splits into a clique $K$ with $|K| \le 11$ and an independent set (in particular for every split graph of clique number at most 11), by a Lean-verified reduction to a property of dense graphs on at most 11 vertices. Lean 4 and Mathlib (both v4.34.1) prove the dense-graph property for every order through 10. Thus the split-graph theorem for clique part at most 10 is checked by the Lean kernel. Only order 11 relies on three exhaustive programs from two AI model families, their shared nauty `geng` generator, and the paper argument transferring the computation to all graphs.
+A computer-assisted partial result on Erdős Problem #167 (Tuza's conjecture): the inequality $\tau_3(G) \le 2\nu_3(G)$ holds for every finite split graph $G$ whose vertex set splits into a clique $K$ with $|K| \le 11$ and an independent set (in particular for every split graph of clique number at most 11), by a Lean-verified reduction to a property of dense graphs on at most 11 vertices. Lean 4 and Mathlib (both v4.34.1) prove the dense-graph property for every order through 10. Thus the split-graph theorem for clique part at most 10 is checked by the Lean kernel. Only order 11 relies on three exhaustive programs from two AI model families, their shared nauty `geng` generator, and the paper argument transferring the computation to all graphs. Version 1.4.0 adds no order in Lean. It adds two Lean modules, a gluing lemma for vertex partitions and six further conditional criteria, and it reports an exhaustive computation at order 12 by two programs that found no violation. That computation is not a Lean theorem.
 
 Tuza's conjecture is open. This repository does not prove it in general, and it does not prove it for all split graphs. Section [What is not claimed](#what-is-not-claimed) lists the limits.
 
@@ -37,7 +37,7 @@ Since a bipartite graph has no triangle, $\tau_3(H) \le \tau_{\mathrm{bip}}(H)$,
 
 ## Why DBTL on at most 11 vertices gives the theorem for any independent part
 
-Lean proves (theorem `split_graph_tuza_of_dbtl`): if every dense graph on the vertex set $K$ satisfies DBTL, then $G$ satisfies Tuza's inequality. The size of $I$ never enters the DBTL hypothesis. The written argument follows. It is the argument of the Lean proof, and it was re-derived by hand by two independent reviewers (see [Provenance](#provenance-and-ai-assistance)).
+Lean proves (theorem `split_graph_tuza_of_dbtl`): if every dense graph on the vertex set $K$ satisfies DBTL, then $G$ satisfies Tuza's inequality. The size of $I$ never enters the DBTL hypothesis. The written argument follows. It is the argument of the Lean proof, and it was re-derived by hand by two AI reviewers from two model families (Claude Opus 5.5 and Codex GPT-6), neither of which is known to have written it (see [Provenance](#provenance-and-ai-assistance)).
 
 Let $k \ge \nu_3(G)$. Since $I$ is independent, every triangle of $G$ either lies inside $K$, or is $\{w, u, v\}$ with $w \in I$ and $u, v \in N(w) \cap K$ (a cross triangle).
 
@@ -69,9 +69,15 @@ Within this proof strategy every dense graph on $K$ is needed: for any edge set 
 | DBTL($n$) for $n = 11$ (0 violations among 509,498,932 dense graphs at $n = 11$) | Exhaustive computation by three programs from two model families (one Claude, two Codex), all three using nauty `geng`. Not certified in Lean. The programs also check $n \le 10$, which Lean now covers | `checkers/` |
 | Graph counts: all graphs and dense graphs for each $n \le 11$ | The three programs, and equal to the values computed from OEIS A000088 and A008406 | `checkers/README.md` |
 | The 52 dense graphs with $\tau_{\mathrm{bip}} = 2\nu_3 > 0$ on at most 11 vertices are equality cases | Recorded witnesses (cut, packing, cover) plus a Python verifier that recomputes the optima. This checks the listed graphs only. That the list is complete, and that DBTL holds for the other graphs, comes from the enumeration | `checkers/census_checker/` |
-| DBTL($n$) for every graph on $\lvert K \rvert$ vertices follows from DBTL for one graph per isomorphism class (needed for $\lvert K \rvert = 11$) | Paper argument (above), not in Lean | this file, the note |
+| DBTL($n$) for every graph on $\lvert K \rvert$ vertices follows from DBTL for one graph per isomorphism class (needed for $\lvert K \rvert = 11$ and 12) | Paper argument (above), not in Lean | this file, the note |
 | The theorem for $\lvert K \rvert \le 10$ | Lean kernel proof from the reduction to the Tuza statement | `Erdos167Split/CardTen.lean` |
 | The theorem for $\lvert K \rvert = 11$ | Lean reduction plus the computation plus the paper step above | |
+| Gluing along a vertex partition (`glue_two`, `glue_blocks`, `glue_two_from_dbtl`, `dbtl_iff_mixed`) | Lean kernel proof, same axioms. Sufficient budgets: they prove DBTL only when the budget of a partition holds | `Erdos167Split/BlockGluing.lean` |
+| DBTL for every graph that is two disjoint six-cliques with at most nine edges between them (`two_cliques_six`) | Lean kernel proof, same axioms. One structural family at order 12; strictly dense with four to nine such edges | `Erdos167Split/BlockGluing.lean` |
+| Blocked-case reduction (`dbtl_of_blocked_case`, `split_of_blocked_case`) | Lean kernel proof, same axioms. Conditional: it assumes a mixed packing witness for every blocked graph, and no theorem here provides one | `Erdos167Split/BlockGluing.lean` |
+| Six further criteria: $400b \le n^2$; $2b \le n$ for $n \ge 19$ and for $n \ge 11$ outside six edge floors; $b \le 6$ with an edge margin and, for $n \ge 13$, without | Lean kernel proofs, same axioms. Constant and threshold sharpenings of the 1.2.0 and 1.3.0 criteria; they settle no whole order $n \ge 12$ | `Erdos167Split/OpenGapExt2.lean` |
+| DBTL(12): 0 violations among 74,542,499,789 dense graphs on 12 vertices | Exhaustive computation by two programs from one AI model family, both using nauty `geng`. Not certified in Lean. The two programs are not part of this repository and were not re-run for this release | this file, section [Order 12 by computation](#order-12-by-computation) |
+| The theorem for $\lvert K \rvert = 12$ | Lean reduction plus the order-12 computation plus the paper step above. No Lean proof of the dense property at order 12 | |
 
 The trusted base of the computation is nauty 2.8.9 `geng` (as the generator of isomorphism classes), the C and C++ compilers, and the checkers. The three programs are:
 
@@ -83,7 +89,7 @@ So the computation is backed by three programs, two model families and one share
 
 ## Counts
 
-Counts of isomorphism classes, from all three programs unless stated otherwise. The third program does not run orders 1 and 2, and none of the three counts all graphs at order 11. Details, the source of each number and run times are in [`checkers/README.md`](checkers/README.md).
+Counts of isomorphism classes, from all three programs unless stated otherwise. The third program does not run orders 1 and 2, and none of the three counts all graphs at order 11. Order 12 comes from two other programs (next paragraph). Details, the source of each number and run times are in [`checkers/README.md`](checkers/README.md).
 
 | $n$ | all graphs | dense graphs | DBTL violations | equality cases $\tau_{\mathrm{bip}} = 2\nu_3 > 0$ | equality cases $\tau_{\mathrm{bip}} = \nu_3 = 0$ |
 |---:|---:|---:|---:|---:|---:|
@@ -98,21 +104,28 @@ Counts of isomorphism classes, from all three programs unless stated otherwise. 
 | 9 | 274,668 | 120,314 | 0 | 6 | 2 |
 | 10 | 12,005,168 | 6,002,584 | 0 | 10 | 6 |
 | 11 | 1,018,997,864 (OEIS) | 509,498,932 | 0 | 5 | 6 |
+| 12 | 165,091,172,592 (OEIS) | 74,542,499,789 (OEIS) | 0 (two programs) | 0 (first program) | 6 (first program) |
 
 At $n = 11$ the programs enumerate only the dense edge range, so the total number of graphs there is the OEIS value. An earlier summary of the first program printed `tight=0` for every order-11 slice. That run had been made without the option `-t` that computes equality cases, so those fields were not counts. The first program, rerun with `-t`, finds 11 equality cases at $n = 11$, 5 of them with $\nu_3 > 0$, as do the other two programs, and the 5 positive cases are the same 5 isomorphism classes in all three (checked with nauty `labelg`). All five have $\tau_{\mathrm{bip}} = 8$ and $\nu_3 = 4$. The equality counts do not affect the theorem, which needs only the violation count.
+
+At $n = 12$ two further programs enumerated the dense edge range 34 to 66 only, so the number of all graphs is again the OEIS value. Both read 74,542,499,789 graphs, which equals the sum of the OEIS A008406 values for that range, and both found 0 violations. The first program split the enumeration into 4,000 generator residue classes and the second into 90,001; in both runs the class totals add up to the same number. The first program also counted equality cases: 6 with $\nu_3 = 0$ and none with $\nu_3 > 0$. The second program counted equality cases only on the 2,642,922 graphs that its certificate path did not settle, so the two equality columns at $n = 12$ rest on one program.
 
 ## What is not claimed
 
 - Tuza's conjecture in general. It is open.
-- Tuza's conjecture for split graphs whose clique part has 12 or more vertices (except those that also have a split partition with at most 11 clique vertices). A check of DBTL(12) is running and is not part of this version.
-- A Lean certificate of the enumeration. For $|K| = 11$ the unrestricted theorem uses the Lean reduction and relies on the computation for DBTL. The step from the computation to the Lean hypothesis (isomorphism invariance and completeness of `geng`) is a paper argument.
-- An independent check of orders 9 to 11 by a program that does not use `geng`. The validation of this release ran its own generator-free checker only up to order 8. For orders 9 to 11 the evidence is the agreement of the three programs, which all use `geng`, together with the agreement of their graph counts with OEIS.
+- Tuza's conjecture for split graphs whose clique part has 13 or more vertices (except those that also have a split partition with at most 12 clique vertices). The order-12 step of the range $|K| = 12$ rests on two programs that are not part of this repository and that no separate session re-ran for this release.
+- A Lean certificate of the enumeration, or a Lean proof of the dense property at order 11 or 12. For $|K| = 11$ and $|K| = 12$ the unrestricted theorem uses the Lean reduction and relies on the computation for DBTL. The step from the computation to the Lean hypothesis (isomorphism invariance and completeness of `geng`) is a paper argument.
+- An independent check of orders 9 to 11 by a program that does not use `geng`. The validation of this release ran its own generator-free checker only up to order 8. For orders 9 to 11 the evidence is the agreement of the three programs, which all use `geng`, together with the agreement of their graph counts with OEIS. The order-12 computation also uses `geng`, and its two programs come from one model family.
 - That the reduction method is new. Zeng’s preprint gives a maximum-cut criterion. Traverso Gianini’s Lemma 4 also removes the bases of a maximum host packing and uses König’s theorem on the crossing edges at each host. Uyar's deposit (below) uses König duality for split graphs in a similar way.
 - Priority for $|K| \le 8$. Uyar reported that range earlier, in Lean (see below).
 - That DBTL holds for every $n$, or that DBTL is necessary for split-graph Tuza. DBTL($n$) for all $n$ would imply Tuza's conjecture for every graph with more than half of all possible edges.
 - Novelty of the case $|K| \le 6$, which follows from the result of Botler, Fernandes and Gutiérrez. Uyar’s Lean proof through clique part 8 also covers this case.
 - Novelty of the case $|K| \le 7$. It is a special case of Uyar's reported $|K| \le 8$ theorem, and its $K_8$-free part follows from Botler, Fernandes and Gutiérrez. It is a Lean formalisation with the formal-conjectures definitions, not a new theorem.
 - That the dense-leaf criterion is a new extremal result. It is a formalised consequence of known ideas, in particular the exchange argument of Liu and Zeng.
+- That the blocked-case reduction proves DBTL for any graph by itself. `dbtl_of_blocked_case` and `split_of_blocked_case` assume the mixed packing that they need for every blocked graph; no theorem of this repository provides it.
+- That the six further criteria of `OpenGapExt2` are a new method. They sharpen constants and thresholds of the earlier criteria in the same framework. `dbtl_of_card_eq_eleven_tau_bip_le` adds nothing over `dbtl_of_global_phase`, and the six Lean witnesses already satisfy the earlier `Phase` criterion.
+- Any whole order $n \ge 12$ for the dense-graph property, in Lean or by a certified enumeration.
+- Any result for large orders. The eventual theorem for large clique parts, the cut inequality for graphs with more than half of all pairs outside a maximum packing, and its version for fractional triangle covers are stated and registered by Traverso Gianini (see [Prior work](#prior-work)); this repository states none of them.
 
 ## Prior work
 
@@ -126,7 +139,7 @@ These are the earlier results we found on Tuza's conjecture for split graphs and
 - Z. Zeng, *Tuza's conjecture for split graphs with an eight-vertex clique part and two neighborhood types*, Preprints.org, August 2026, [preprints.org/manuscript/202608.1304](https://www.preprints.org/manuscript/202608.1304), [doi:10.20944/preprints202608.1304.v1](https://doi.org/10.20944/preprints202608.1304.v1). Not peer reviewed. By its abstract (read through the Crossref record, since the page refused automated access), it proves the conjecture for split graphs with $|K| = 8$ whose triangle-active vertices of $I$ have at most two distinct neighbourhoods in $K$, with any multiplicities, and gives a "maximum-cut criterion" that settles part of the $|K| = 8$ case. We could not access the full text, and that criterion may be related to the reduction used here. Our theorem contains the statement of this result.
 - Y. Huang et al., *Épi: Towards a persistent, self-improving agent for autonomous research*, October 2026, [arXiv:2610.24944](https://arxiv.org/abs/2610.24944). A technical report, not peer reviewed, that includes a computer-assisted proof for split graphs with $|K| = 8$ and at most three triangle-active neighbourhood types, with any multiplicities. Our theorem contains the statement of this result.
 - MathIsEvenEasier, *Tuza's conjecture for split graphs with two neighborhood types*, October 2026, [github.com/MathIsEvenEasier/tuza-two-types](https://github.com/MathIsEvenEasier/tuza-two-types/tree/27fa3a67f22a05a9fa6bc8cb7ae2604c9323a58b). A Lean proof, not independently reviewed, for split graphs of any clique size whose vertices of $I$ with at least two neighbours in $K$ have at most two distinct neighbourhoods.
-- J. P. Traverso Gianini’s registered Lean results include the eventual residual cut implication and Tuza’s inequality for every split partition with clique part at least the tower of height 58. [Palomar registry entry](https://data.palomar-registry.org/entries/PALOMAR-2026-12-04-000062-v1.json). His draft dated 3 December 2026, public in the repository on 4 December, claims the inequality for every split partition with clique part at most 14 using written reductions and exhaustive finite certificates. [Draft, Theorem 3](https://github.com/jtraverso/tuza-norin-sun-palomar/blob/5750fc5303e03bace6719508802949acb113e406/manuscript/tuza-split-draft.md#6-the-small-clique-parts). On 13 December he posted an ongoing investigation claiming the inequality for clique part at least 1,153, with a written proof and exact rational certificates. [Proof ledger](https://github.com/jtraverso/tuza-norin-sun-palomar/blob/ff6cb41ea764a0e308badfa88495d7c4a1aa6f5c/ongoing-investigation/tuza-1153/README.md). Both claims allow an arbitrary independent side. They fall outside the registered Lean theorems, and we have not independently verified either claim.
+- J. P. Traverso Gianini’s registered Lean results include the eventual residual cut implication and Tuza’s inequality for every split partition with clique part at least the tower of height 58. [Palomar registry entry](https://data.palomar-registry.org/entries/PALOMAR-2026-12-04-000062-v1.json). His draft dated 3 December 2026, public in the repository on 4 December, claims the inequality for every split partition with clique part at most 14 using written reductions and exhaustive finite certificates. [Draft, Theorem 3](https://github.com/jtraverso/tuza-norin-sun-palomar/blob/5750fc5303e03bace6719508802949acb113e406/manuscript/tuza-split-draft.md#6-the-small-clique-parts). On 13 December he posted an ongoing investigation claiming the inequality for clique part at least 1,153, with a written proof and exact rational certificates. [Proof ledger](https://github.com/jtraverso/tuza-norin-sun-palomar/blob/ff6cb41ea764a0e308badfa88495d7c4a1aa6f5c/ongoing-investigation/tuza-1153/README.md). Both claims allow an arbitrary independent side. They fall outside the registered Lean theorems, and we have not independently verified either claim. The registry record PALOMAR-2026-12-04-000062 (4 December 2026) registers his Lean proofs of the eventual residual cut implication and of Tuza's inequality for split graphs with a clique part beyond a tower-type bound; the eventual theorem for large clique parts is his. The same draft states it as Theorem 1. Its Theorem 1a is the cut statement for large dense graphs: for all sufficiently large $n$, a graph $J$ with $2|E(J)| \ge \binom n2 + 2\nu_3(J) + 1$ can be made bipartite by deleting at most $2\nu_3(J)$ edges. Its Lemma 7 turns a fractional triangle cover into a bound on the bipartite deletion number. [Draft, Sections 1, 2 and 4](https://github.com/jtraverso/tuza-norin-sun-palomar/blob/5750fc5303e03bace6719508802949acb113e406/manuscript/tuza-split-draft.md). We state none of these results and do not describe the dense statement for large orders as ours. What this repository contributes is the Lean proof for clique part at most 10 with the computations at orders 11 and 12, the conditional criteria, and the block gluing.
 - E. W. Weisstein (ed.), *Tuza's conjecture*, MathWorld, updated 16 December 2026, [mathworld.wolfram.com/TuzasConjecture.html](https://mathworld.wolfram.com/TuzasConjecture.html). A survey of Tuza’s conjecture and results for split graphs.
 
 Results on other classes, none of which contains the split graphs with $|K| \le 11$ (a split graph with small $K$ can have unbounded degree and few edges relative to its order). All are 2026 preprints, not peer reviewed as far as we know:
@@ -144,7 +157,7 @@ The Lean statement of Tuza's conjecture follows [google-deepmind/formal-conjectu
 
 Ali Uyar first reported a Lean proof for clique part at most 8 on 3 December 2026. Our independent formalisation proceeds by proving DBTL for every dense graph on eight vertices. [Uyar's Zenodo deposit](https://zenodo.org/records/24765086).
 
-For order 9, `dbtl_of_card_eq_nine` covers every graph on nine vertices with at least 19 edges. The certificate records 2,816 states and 28,398 edge tests, all checked by the kernel. A successful branch exhibits edge-disjoint triangles. A missing edge gives a cut, contradicts density, or reduces to an earlier state. The independent validation measured 66.21 seconds for the seven order-nine modules built sequentially with prebuilt dependencies, and 140.18 seconds including all fourteen local modules. Each of the four certificate shards took about 15 seconds and at most 638 MB maximum resident memory.
+For order 9, `dbtl_of_card_eq_nine` covers every graph on nine vertices with at least 19 edges. The certificate records 2,816 states and 28,398 edge tests, all checked by the kernel. A successful branch exhibits edge-disjoint triangles. A missing edge gives a cut, contradicts density, or reduces to an earlier state. The independent validation measured 66.21 seconds for the seven order-nine modules built sequentially with prebuilt dependencies, and 140.18 seconds including all fourteen local modules that existed at the time of that run. Each of the four certificate shards took about 15 seconds and at most 638 MB maximum resident memory.
 
 Version 1.0.0 already established the clique-part-nine case by computation. Version 1.2.0 added a Lean kernel proof at order 9. [Uyar's verification results](https://github.com/aliuyar1234/verified-combinatorics/blob/main/38-tuza-split-graphs/RESULTS.md).
 
@@ -169,13 +182,54 @@ Let $b=\tau_{\mathrm{bip}}(H)$, the fewest edges whose deletion makes $H$ bipart
 
 The four Lean witnesses show that these conditions occur and distinguish their numerical ranges. All four also satisfy the earlier `OpenGap.Phase` criterion. Each split-graph corollary assumes DBTL for the dense auxiliary graphs that its criterion leaves uncovered. The quadratic condition gives an explicit finite-order bound and overlaps in idea with the bipartite-cut argument in Case 2 of Section 3 of Liu and Zeng. [Liu and Zeng](https://arxiv.org/abs/2610.15539).
 
-Order 12 remains open in Lean. Together these criteria settle no whole order $n\ge12$. For example, join two disjoint copies of $K_6$ by a four-edge matching. The resulting 12-vertex graph has 34 edges, just above the density threshold of 33. Every cut fails the local and global cut tests, and 32 pairs are missing. Every triangle lies in one of the cliques, so $\nu_3=8$ and $\tau_3=12$. Deleting at most eight edges cannot leave a five-cycle-colourable graph.
+Order 12 remains open in Lean. Together these criteria settle no whole order $n\ge12$. For example, join two disjoint copies of $K_6$ by a four-edge matching. The resulting 12-vertex graph has 34 edges, just above the density threshold of 33. Every cut fails the local and global cut tests, and 32 pairs are missing. Every triangle lies in one of the cliques, so $\nu_3=8$ and $\tau_3=12$. Deleting at most eight edges cannot leave a five-cycle-colourable graph. Version 1.4.0 settles this graph and its whole family in Lean by another route, the block gluing of `two_cliques_six`; the cut and numerical criteria above still do not reach it.
 
 ## Dense-leaf criterion
 
 We also formalise an elementary sufficient condition for equality in Tuza's problem. Let a graph have n vertices, m edges and maximum number ν of edge-disjoint triangles. If 4(m − 3ν) > (n − 1)² + 4, then ν equals both the minimum number of edges meeting all triangles and the minimum number of edges whose deletion makes the graph bipartite. This holds in particular when m > n(n − 1)/4 and n ≥ 12ν + 4. K₄ shows that (n − 1)² + 4 cannot be lowered to (n − 1)² + 3. The proof combines the standard edge bound for non-bipartite triangle-free graphs with an exchange argument of the type used by Liu and Zeng (https://arxiv.org/abs/2610.15539). We present it as a formalised consequence of known ideas, not as a new extremal result.
 
 The idea of the proof: delete the $3\nu$ edges of a maximum packing $P$. What is left is triangle-free (a triangle could be added to $P$) and has more than $(n-1)^2/4 + 1$ edges, so it is bipartite, with sides $X$ and $Y$. Any two vertices on one side have at least two common neighbours in the remaining graph. If a triangle $abc$ of $P$ had all three vertices on one side, then $abw$ and $acw'$, for distinct common neighbours $w$ of $a, b$ and $w'$ of $a, c$, would replace it and give a larger packing. So every triangle of $P$ has exactly one monochromatic edge for $(X, Y)$, and these are all the monochromatic edges. Hence $\tau_{\mathrm{bip}} \le \nu \le \tau_3 \le \tau_{\mathrm{bip}}$.
+
+## Block gluing
+
+Preliminary: statements checked separately, wording review may follow. This section describes `Erdos167Split/BlockGluing.lean` (namespace `Erdos167.BlockGluing`), new in 1.4.0.
+
+For a finite graph $H$ and a vertex set $S$, let $b(S)$ be the smallest number of edges inside $S$ that a cut of all vertices leaves monochromatic, and $p(S)$ the largest number of edge-disjoint triangles of $H$ inside $S$. For $S = V$ these are $\tau_{\mathrm{bip}}(H)$ and $\nu_3(H)$ (`dbtl_iff`). For disjoint $S$ and $T$ with $\ell$ edges between them, `cut_two` gives $b(S \cup T) \le b(S) + b(T) + \lfloor \ell/2 \rfloor$ and `pack_two` gives $p(S) + p(T) \le p(S \cup T)$. Hence `glue_two`: if $S$ and $T$ partition the vertex set and $b(S) + b(T) + \lfloor \ell/2 \rfloor \le 2(p(S) + p(T))$, then $H$ satisfies DBTL. `glue_blocks` says the same for any number of pairwise disjoint blocks. These are sufficient budgets. They prove nothing for a partition whose budget fails.
+
+The unconditional result is `two_cliques_six`: if the vertex set is two disjoint six-cliques with at most nine edges between them, then $H$ satisfies DBTL. Every six-vertex set has $b(S) \le 6$ (`six_cut`) and every six-clique has $p(S) \ge 4$ (`six_pack`), so the budget holds. With four to nine such edges the graph is strictly dense on 12 vertices ($30 + \ell > 33$). Every cut of a six-clique leaves at least six of its edges on one side, so such a graph has $b \ge 12$, beyond every numerical criterion of versions 1.2.0, 1.3.0 and of the next section. The case of exactly four edges is `two_Ksix_plus_Mfour`; its hypothesis is four edges of any kind, not a matching, although two six-cliques joined by a matching of four edges is the standard example. A separate validating session counted 864 strictly dense isomorphism classes in this family: 848 satisfy none of the earlier named criteria and 16 pass the five-cycle-colouring criterion. These are counts of one structural family by a program that is not part of this repository; they are not checked by Lean, and no whole order follows from them.
+
+The remaining theorems concern the partitions whose budget fails. Call $H$ blocked if every bipartition of the vertex set into two nonempty parts fails the budget of `glue_two` (`Blocked`). `dbtl_iff_mixed` says that $H$ satisfies DBTL if and only if some disjoint $S$, $T$ (which need not cover all vertices) carry a packing $R$ of triangles lying in neither side with $\tau_{\mathrm{bip}}(H) \le 2(|R| + p_R(S) + p_R(T))$, where $p_R(S)$ counts only packings in which every triangle shares at most one vertex with every triangle of $R$ (`remaining`). `dbtl_of_blocked_case` is conditional: if every blocked $H$ has such a witness, then $H$ satisfies DBTL. The theorem does not produce the witness, and for a blocked $H$ the witness is equivalent to what is to be proved. `split_of_blocked_case` transfers this to a split graph with clique part $K$, under the same hypothesis for every strictly dense graph on the vertices of $K$. The blocked case is not empty: $K_{6,6}$ with one added edge inside one side is strictly dense on 12 vertices, has $\tau_{\mathrm{bip}} = \nu_3 = 1$, and is blocked, as an exhaustive enumeration of its 2,047 bipartitions during the check of this release showed (a one-off script, not part of this repository). Its witness is a single mixed triangle on the original sides. So the reduction isolates a residual case and does not close it.
+
+## Six further criteria
+
+Preliminary: statements checked separately, wording review may follow. This section describes `Erdos167Split/OpenGapExt2.lean` (namespace `Erdos167.OpenGap`), new in 1.4.0.
+
+Let $b = \tau_{\mathrm{bip}}(H)$ and $m = |E(H)|$ for a strictly dense graph $H$ on $n$ vertices.
+
+| Lean name | Order | Sufficient condition |
+|---|---|---|
+| `dbtl_of_sq_ge_400_tau_bip` | any $n$ | $400b \le n^2$ |
+| `dbtl_of_n_ge_two_tau_bip_ge_19` | $n \ge 19$ | $2b \le n$ |
+| `dbtl_of_n_ge_two_tau_bip_margin` | $n \ge 11$ | $2b \le n$, and $m$ at least 29, 35, 49, 55, 62, 78 at $n = 11, 12, 14, 15, 16, 18$ |
+| `dbtl_of_tau_bip_le_six_margin` | $n \ge 11$ | $b \le 6$ and $\lfloor n^2/4 \rfloor + b + 5 \le m + n$ |
+| `dbtl_of_card_ge_thirteen_tau_bip_le_six` | $n \ge 13$ | $b \le 6$ |
+| `dbtl_of_card_eq_eleven_tau_bip_le` | $n = 11$ | $b \le 4$ |
+
+The three theorems `split_graph_tuza_of_sq_ge_400_tau_bip`, `split_graph_tuza_of_n_ge_two_tau_bip_ge_19` and `split_graph_tuza_of_n_ge_two_tau_bip_margin` are the conditional split-graph reductions for the first three criteria. Each assumes DBTL for the strictly dense auxiliary graphs on the clique part that its criterion leaves uncovered. None of them is an unconditional split-graph theorem.
+
+These are constant and threshold sharpenings of the four criteria of the section before the dense-leaf criterion, obtained in the same two-stage greedy framework. They are not a new method. The quadratic constant improves from 3600 to 400. The linear criterion $2b \le n$ starts at $n = 19$ instead of 75, and at $n \ge 11$ outside six edge floors, which exclude exactly $(n, m) = (11, 28), (12, 34), (14, 46), (14, 47), (14, 48), (15, 53), (15, 54), (16, 61), (18, 77)$. The order-eleven criterion is a corollary of `dbtl_of_global_phase` and adds no coverage over it; the order-19 and the order-13 criteria are special cases of the two margin theorems. The quadratic criterion first adds coverage beyond the linear ones at $n = 201$, and it overlaps in idea with the bipartite-cut argument in Case 2 of Section 3 of Liu and Zeng, as the 1.3.0 criterion does. [Liu and Zeng](https://arxiv.org/abs/2610.15539).
+
+Six theorems, `witness_11`, `witness_11_b6`, `witness_12_b6`, `witness_13`, `witness_20` and `witness_202`, exhibit graphs with $(n, m, b)$ equal to $(11, 34, 4)$, $(11, 36, 6)$, $(12, 42, 6)$, $(13, 48, 6)$, $(20, 110, 10)$ and $(202, 10{,}303, 102)$. Each is strictly dense, below $7n^2/16$, satisfies its new criterion and fails the earlier numerical bound named in its statement. All six are a complete bipartite graph plus $b$ internal edges. They therefore already satisfy the earlier `Phase` criterion. They show that the numerical conditions occur and separate them from each other; they do not show that the new criteria are needed.
+
+Order 12 remains open in Lean, and no whole order $n \ge 12$ is settled. For example, at $n = 18$ and $m = 77$ the numerical criteria of versions 1.2.0, 1.3.0 and this section reach only $b \le 6$; the three pairs $b = 7, 8, 9$ with $2b \le 18$ remain uncovered.
+
+## Order 12 by computation
+
+Two programs each checked DBTL for every dense graph on 12 vertices, that is for every graph with 34 to 66 edges. Both enumerate isomorphism classes with nauty 2.8.9 `geng`, restricted to that edge range. The first is the order-12 version of the first checker above, with wider edge masks; it gives the same dense, violation and equality counts as the checker in this repository up to order 10. The second was written separately, without access to the code or the outputs of the first until its controls were finished. For each graph, a program either establishes the inequality by a cut and a packing or by a shortcut that its controls showed to be safe, or it decides the graph by an exact search. On a violation a run stops and records the graph. The first program used an exact search with a fast path for graphs that provably pass. The second program certified 74,539,856,867 graphs by a heuristic colouring and packing whose validity it re-checked edge by edge, and decided the other 2,642,922 by an exact search. Both found 0 violations over 74,542,499,789 graphs, the sum of the OEIS A008406 counts for 34 to 66 edges. The first program split the enumeration into 4,000 generator residue classes, the second into 90,001. In both runs the class totals add up to the same number.
+
+The controls of the first program were: sparse planted violations at orders 5 to 7, found in both modes; a planted violation padded to 12 vertices; the order-10 equality counts of the checker in this repository, reproduced by the fast path; and fast against exact mode on one whole residue class (12,987,575 graphs), with agreement. The controls of the second program compared it graph by graph with a separate Python reference on all 13,595 graphs on 3 to 8 vertices, planted a violation, and re-checked one whole residue class of the first program (13,550 graphs) in both of its modes. Both programs were written by AI agents of one model family. Both use `geng`, so order 12 has the same shared dependency as order 11 and one model family fewer. The two programs and their outputs are not part of this repository, no separate session re-ran them for this release, and neither run is certified in Lean.
+
+By the Lean-verified reduction and the paper isomorphism step, this gives Tuza's inequality for every split graph with a split partition whose clique part has at most 12 vertices, as a computer-assisted result whose order-12 step rests on these two programs. We describe DBTL(12) as verified by exhaustive computation, two programs. It is not a theorem of the Lean development in this repository.
 
 ## Lean theorems
 
@@ -194,7 +248,7 @@ All names in this table are in namespace `Erdos167.SplitTuza`. Every theorem dep
 | `dbtl_of_card_le_six` | DBTL for every dense graph on at most 6 vertices |
 | `erdos_167_split_card_le_six`, `erdos_167_split_card_le_six_spec` | Tuza's inequality for every split graph with $\lvert K \rvert \le 6$ |
 
-`Erdos167Split/Reduction.lean` is the development file `Erdos167DBTLPrep.lean` with the namespace `Erdos167.DBTLPrep` renamed to `Erdos167.SplitTuza` and some documentation comments rewritten. After removing comments, the two files differ only in the `namespace` and `end` lines. `Erdos167Split/Definitions.lean` is unchanged from the development file `Erdos167Def.lean`.
+`Erdos167Split/Reduction.lean` is its development file with the namespace `Erdos167.DBTLPrep` renamed to `Erdos167.SplitTuza` and some documentation comments rewritten. After removing comments, the two files differ only in the `namespace` and `end` lines. `Erdos167Split/Definitions.lean` is unchanged from its development file.
 
 ### Namespace `Erdos167.CardSeven` (new in 1.1.0)
 
@@ -217,9 +271,9 @@ Notation: $H$ is a finite graph with $n$ vertices and $m$ edges, $\nu_3(H)$ is `
 | `dbtlEqFurediPrep` | `SatisfiesDBTL` of `FurediPrep` equals `SatisfiesDBTL` of `DBTLPrep` |
 | `dbtlEqRegime3Prep` | `SatisfiesDBTL` of `Regime3Prep` equals `SatisfiesDBTL` of `DBTLPrep` |
 
-`Erdos167Split/CardSeven.lean` is the development file `Erdos167CardSeven.lean` with its five import lines changed to the module names of this repository and a header comment added. `Erdos167Split/IntegralPrep.lean`, `FurediPrep.lean` and `Regime3Prep.lean` are development files with only their header comment rewritten. These three supporting modules contain further lemmas (for example fractional bounds and Tuza's inequality for $\nu_3 \le 1$). The kernel checks them as part of the build, but only the declarations listed in `Audit.lean` are claims of this repository.
+`Erdos167Split/CardSeven.lean` is its development file with five import lines changed to the module names of this repository and a header comment added. `Erdos167Split/IntegralPrep.lean`, `FurediPrep.lean` and `Regime3Prep.lean` are development files with only their header comment rewritten. These three supporting modules contain further lemmas (for example fractional bounds and Tuza's inequality for $\nu_3 \le 1$). The kernel checks them as part of the build, but only the declarations listed in `Audit.lean` are claims of this repository.
 
-`Erdos167Split/DBTLPrep.lean` has the same Lean code as `Erdos167Split/Reduction.lean` under the original namespace `Erdos167.DBTLPrep` (only the header comment differs from the development file). The two files are kept side by side because `CardSeven.lean` and the statements of its theorems use the names `Erdos167.DBTLPrep.SatisfiesDBTL` and `Erdos167.DBTLPrep.cutEdges`. Renaming them to `Erdos167.SplitTuza` would have changed either the validated statements of `CardSeven` or the names of version 1.0.0. The 21 public declarations of the two namespaces have the same statements up to the namespace (checked by printing them). `Erdos167Split/Definitions.lean` is byte-identical to the development file `Erdos167Def.lean` that `CardSeven.lean` imports, so it is reused, not duplicated.
+`Erdos167Split/DBTLPrep.lean` has the same Lean code as `Erdos167Split/Reduction.lean` under the original namespace `Erdos167.DBTLPrep` (only the header comment differs from the development file). The two files are kept side by side because `CardSeven.lean` and the statements of its theorems use the names `Erdos167.DBTLPrep.SatisfiesDBTL` and `Erdos167.DBTLPrep.cutEdges`. Renaming them to `Erdos167.SplitTuza` would have changed either the validated statements of `CardSeven` or the names of version 1.0.0. The 21 public declarations of the two namespaces have the same statements up to the namespace (checked by printing them). `Erdos167Split/Definitions.lean` is byte-identical to the development file that `CardSeven.lean` imports, so it is reused, not duplicated.
 
 ### Theorems added in 1.2.0
 
@@ -235,6 +289,42 @@ Notation: $H$ is a finite graph with $n$ vertices and $m$ edges, $\nu_3(H)$ is `
 |---|---|
 | `CardTen` | `dbtl_of_card_eq_ten`, `dbtl_of_card_le_ten`, `erdos_167_split_card_le_ten` and its `_set` formulation. Separate witnesses cover the strict density boundary, equality, a sparse graph and the packing number of the complete graph. |
 | `OpenGapExt` | Four DBTL criteria, four conditional split-graph reductions and four existence witnesses for the bounds above. |
+
+### Theorems added in 1.4.0
+
+Preliminary: statements checked separately, wording review may follow. Every theorem depends only on `propext`, `Classical.choice` and `Quot.sound` (checked by `Audit.lean`). In the table, $b(S)$, $p(S)$ and the links are as in the section on block gluing, and $\tau_{\mathrm{bip}}$, $m$, $n$ as in the section on the six further criteria.
+
+| Module | Lean name | Statement in plain mathematics |
+|---|---|---|
+| `BlockGluing` | `bestCut`, `cutBound` | Every vertex set $S$ has a cut attaining $b(S)$, and every cut costs at least $b(S)$ on $S$ |
+| `BlockGluing` | `bestPack`, `packBound` | Every vertex set $S$ has a triangle packing inside $S$ of size $p(S)$, and none inside $S$ is larger |
+| `BlockGluing` | `dbtl_iff` | $H$ satisfies DBTL if and only if $\tau_{\mathrm{bip}}(H) \le 2\nu_3(H)$ |
+| `BlockGluing` | `cross_mem` | A pair is a cut edge of $A$ exactly when it is an edge with one end in $A$ and the other outside |
+| `BlockGluing` | `edge_sum` | For disjoint $S$, $T$: the edges inside $S \cup T$ are those inside $S$, those inside $T$ and the links |
+| `BlockGluing` | `cut_two` | For disjoint $S$, $T$: $b(S \cup T) \le b(S) + b(T) + \lfloor \ell/2 \rfloor$ |
+| `BlockGluing` | `pack_two` | For disjoint $S$, $T$: $p(S) + p(T) \le p(S \cup T)$ |
+| `BlockGluing` | `glue_two` | If $S$, $T$ partition the vertices and $b(S) + b(T) + \lfloor \ell/2 \rfloor \le 2(p(S) + p(T))$, then DBTL |
+| `BlockGluing` | `blocks` | For pairwise disjoint blocks with union $U$: the numbers $p$ add to at most $p(U)$, and $2b(U) + \sum m_i \le 2\sum b_i + m(U)$ |
+| `BlockGluing` | `glue_blocks` | If the blocks cover the vertices and $\sum b_i + \lfloor (m - \sum m_i)/2 \rfloor \le 2 \sum p_i$, then DBTL |
+| `BlockGluing` | `six_cut` | Every six-vertex set $S$ has $b(S) \le 6$ |
+| `BlockGluing` | `six_pack` | Every six-clique $S$ has $p(S) \ge 4$ |
+| `BlockGluing` | `two_cliques_six` | Two disjoint six-cliques that cover the vertices, with at most nine links: DBTL |
+| `BlockGluing` | `two_Ksix_plus_Mfour` | The same with exactly four links of any kind |
+| `BlockGluing` | `reserve` | For disjoint $S$, $T$ and every packing $R$: $|R| + p_R(S) + p_R(T) \le \nu_3(H)$ |
+| `BlockGluing` | `dbtl_iff_mixed` | DBTL holds if and only if some disjoint $S$, $T$ carry a packing $R$ of triangles in neither side with $\tau_{\mathrm{bip}}(H) \le 2(|R| + p_R(S) + p_R(T))$ |
+| `BlockGluing` | `glue_two_from_dbtl` | If $S$, $T$ partition the vertices, each satisfies $b \le 2p$, and $\lfloor \ell/2 \rfloor \le (b(S) \bmod 2) + (b(T) \bmod 2)$, then DBTL |
+| `BlockGluing` | `dbtl_of_blocked_case` | Conditional: if every blocked graph has a mixed witness on some bipartition, then DBTL |
+| `BlockGluing` | `split_of_blocked_case` | Conditional split-graph reduction under the same hypothesis for every strictly dense graph on the clique part |
+| `OpenGapExt2` | `dbtl_of_sq_ge_400_tau_bip` | Strictly dense with $400\tau_{\mathrm{bip}} \le n^2$: DBTL |
+| `OpenGapExt2` | `dbtl_of_n_ge_two_tau_bip_ge_19` | Strictly dense, $n \ge 19$, $2\tau_{\mathrm{bip}} \le n$: DBTL |
+| `OpenGapExt2` | `dbtl_of_n_ge_two_tau_bip_margin` | Strictly dense, $n \ge 11$, $2\tau_{\mathrm{bip}} \le n$, and the six edge floors of the table above: DBTL |
+| `OpenGapExt2` | `dbtl_of_tau_bip_le_six_margin` | Strictly dense, $n \ge 11$, $\tau_{\mathrm{bip}} \le 6$, $\lfloor n^2/4 \rfloor + \tau_{\mathrm{bip}} + 5 \le m + n$: DBTL |
+| `OpenGapExt2` | `dbtl_of_card_ge_thirteen_tau_bip_le_six` | Strictly dense, $n \ge 13$, $\tau_{\mathrm{bip}} \le 6$: DBTL |
+| `OpenGapExt2` | `dbtl_of_card_eq_eleven_tau_bip_le` | Strictly dense, $n = 11$, $\tau_{\mathrm{bip}} \le 4$: DBTL; a corollary of `dbtl_of_global_phase` |
+| `OpenGapExt2` | `split_graph_tuza_of_sq_ge_400_tau_bip` | Conditional split-graph reduction for $400b \le n^2$ at any order of the clique part |
+| `OpenGapExt2` | `split_graph_tuza_of_n_ge_two_tau_bip_ge_19` | Conditional split-graph reduction for $n \ge 19$, $2b \le n$ |
+| `OpenGapExt2` | `split_graph_tuza_of_n_ge_two_tau_bip_margin` | Conditional split-graph reduction for $n \ge 11$, $2b \le n$ outside the six edge floors |
+| `OpenGapExt2` | `witness_11`, `witness_11_b6`, `witness_12_b6`, `witness_13`, `witness_20`, `witness_202` | Graphs with $(n, m, b)$ equal to $(11, 34, 4)$, $(11, 36, 6)$, $(12, 42, 6)$, $(13, 48, 6)$, $(20, 110, 10)$, $(202, 10{,}303, 102)$: strictly dense, below $7n^2/16$, meeting the new criterion and failing the earlier numerical bound |
 
 ## Repository layout
 
@@ -255,6 +345,8 @@ Notation: $H$ is a finite graph with $n$ vertices and $m$ edges, $\nu_3(H)$ is `
 | `paper/` | Short note with the theorem, the proof of the reduction and the computation |
 | `Erdos167Split/CardTen.lean`, `Erdos167Split/CardTen/` | Order-ten proof, witnesses, certificate tables and twenty shards |
 | `Erdos167Split/OpenGapExt.lean` | Four further conditional DBTL criteria |
+| `Erdos167Split/BlockGluing.lean` | Local cuts and packings on a vertex partition, the family of two six-cliques, the conditional blocked-case reduction |
+| `Erdos167Split/OpenGapExt2.lean` | Six further conditional DBTL criteria with sharper constants and thresholds |
 | `verify.sh` | End-to-end check |
 
 ## How to verify
@@ -272,7 +364,7 @@ lake exe cache get   # download the prebuilt Mathlib for the pinned version
 
 1. scans the Lean sources for `sorry`, `admit`, `native_decide`, `unsafe`, `axiom` and `opaque` declarations, `implemented_by`, `extern`, `ofReduceBool` and `set_option`, outside comments,
 2. runs `lake build` and fails on any error or warning,
-3. runs `lake env lean Audit.lean` and fails unless every listed theorem uses only `propext`, `Classical.choice` and `Quot.sound`,
+3. runs `lake env lean Audit.lean` and fails unless every listed theorem (171 since 1.4.0) uses only `propext`, `Classical.choice` and `Quot.sound`, and fails unless all 36 theorems added in 1.4.0 are in the output,
 4. downloads nauty 2.8.9 (checking its SHA-256) and builds `geng` and the three checkers,
 5. runs the planted-violation tests of the first two checkers, checks the SHA-256 sums of the third checker's recorded files, and runs the two Python verifiers of the recorded equality witnesses,
 6. runs the three checkers on every order $n \le 9$ (the third from $n = 3$) and compares the counts with `checkers/expected_counts.tsv` (for the first checker also the $\tau_{\mathrm{bip}}$ histogram and the SHA-256 of each `geng` stream, for the third its recorded output, byte for byte),
@@ -280,7 +372,7 @@ lake exe cache get   # download the prebuilt Mathlib for the pinned version
 
 and prints `VERIFY_OK` as its last line when everything passes.
 
-The 23 order-ten Lean modules add about 150 seconds on four cores with prebuilt dependencies. The highest measured resident memory for a single Lean process was about 7.4 GB.
+The 23 order-ten Lean modules add about 150 seconds on four cores with prebuilt dependencies. The highest measured resident memory for a single Lean process was about 7.4 GB. The two modules added in 1.4.0 took 6 to 10 s (`BlockGluing`) and 16 s (`OpenGapExt2`) in two runs on a 16-core machine with prebuilt dependencies; their memory use was not measured.
 
 The computational cross-check at order 10 and the enumeration at order 11 are separate commands (after `./verify.sh` or `checkers/fetch_nauty.sh`). The last argument is the number of parallel processes.
 
@@ -307,8 +399,21 @@ Authored and maintained by Nicolas Fernando Martini (nmartini.dev@gmail.com). Th
 - The third checker (`checkers/census_checker/`), the equality witnesses and a cross-check of the first checker's counts were done by Codex (GPT-6), with access to the first checker's Python reference, summary and Lean bridge.
 - `Erdos167Split/CardSeven.lean` and its supporting modules (new in 1.1.0) were written by AI agents of the same multi-agent setup. A separate Claude Opus 5.5 session validated them before release: it rebuilt them from a clean tree, checked the axioms of all 14 public declarations, read their statements, re-derived the dense-leaf proof by hand and checked the prior work. It asked for the wording used in the sections on the clique part at most 7 and the dense-leaf criterion.
 - Claude Opus 5.5 assembled this repository, wrote the restatement file `Erdos167Split/Statement.lean`, the scripts around the checkers, `checkers/census_checker/verify_certificates.py` and the note, and reran the first checker at order 11.
+- `Erdos167Split/OpenGapExt2.lean` and `Erdos167Split/BlockGluing.lean` (new in 1.4.0) were written by AI agents of the same setup. Before this release two separate sessions validated them, one per module, without access to each other's work: Gemini 4 Neon for `OpenGapExt2.lean` (rebuilt it from a clean tree, checked the axioms of all 15 public theorems and of every declaration of the module, compared the statements with their plain form, recomputed the six witnesses and the coverage of the criteria) and Codex (GPT-6) for `BlockGluing.lean` (rebuilt it from a clean tree, checked the axioms of all 21 public theorems, recomputed the optima of six example graphs and counted the two-clique family with its own programs). Each asked for the wording of its section and for docstrings; those fixes are applied. Neither session re-checked the other's module.
+- The order-12 computation (reported in 1.4.0) was run by two AI agents of one Claude model family; the second had no access to the first program's code or outputs until its controls were finished. Neither program is in this repository. No separate session re-ran them for this release: the agent that assembled 1.4.0 (GLM) read the two run directories, summed the per-class result files of both runs, and compared the totals with OEIS.
+- A GLM agent assembled version 1.4.0: it packaged the two modules with the fixes of the two validation reports, wrote the docstrings and the new sections, and ran the build and the audit. No human review is recorded for this version.
 
 The Lean results are checked by the Lean kernel with standard axioms only. The computation is checked by three programs, not by Lean. No independent human review is recorded. Before publication a separate Claude Opus 5.5 session validated the release: it read the code of the three checkers against the Lean statement (without running them), re-derived the reduction and the isomorphism step, recomputed DBTL up to order 8 with its own program without `geng`, and checked the prior work. It found no mathematical error and asked for wording fixes, which are applied here.
+
+## Changes in 1.4.0
+
+- Added `Erdos167Split/BlockGluing.lean` (namespace `Erdos167.BlockGluing`, 21 public theorems): gluing local cuts and packings along a vertex partition, DBTL for two six-cliques with at most nine links, and the conditional blocked-case reduction.
+- Added `Erdos167Split/OpenGapExt2.lean` (namespace `Erdos167.OpenGap`, 15 public theorems): the quadratic criterion $400b \le n^2$ instead of $3600b \le n^2$, the linear criterion $2b \le n$ from $n = 19$ instead of $75$ and from $n = 11$ outside six edge floors, $b \le 6$ with and without margin, $b \le 4$ at $n = 11$, with witnesses.
+- Reported the exhaustive computation at order 12 by two programs (0 violations over 74,542,499,789 dense graphs). It is not in Lean and its programs are not in this repository.
+- `Audit.lean` and `verify.sh` audit the 36 new theorems and scan the two new modules. `verify.sh` stops if one of them is missing.
+- Applied the audit of 17 December 2026: the two "independent" wordings at the top and in the reduction section name the reviewers, the build-time sentence says which modules it counted, the development file names are gone from this file, and the note in `paper/` says in its introduction what it describes. The tag v1.3.0 is not moved.
+- The prior-work section names the registered eventual theorem, the cut statement for large dense graphs and the fractional version as Traverso Gianini's. The note's prior-work paragraph, which still described that draft as unread, now agrees with this file.
+- The names and statements of all theorems of versions 1.0.0 to 1.3.0 are unchanged.
 
 ## Changes in 1.3.0
 
