@@ -15,7 +15,11 @@ cd "$(dirname "$0")"
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 canonical() {  # stdin: "graph6 n m b r z"; stdout: "canonical n m b r z", sorted
-  paste <(awk '{print $1}' | ../nauty2_8_9/labelg -q) <(awk '{$1=""; print}') | sort
+  # The input is saved first: two readers on one pipe would each get an arbitrary part of it.
+  local t
+  t=$(mktemp "$out/canonical.XXXXXX")
+  cat > "$t"
+  paste <(awk '{print $1}' "$t" | ../nauty2_8_9/labelg -q) <(awk '{$1=""; print}' "$t") | sort
 }
 for n in 9 10; do
   for i in 0 1 2 3; do

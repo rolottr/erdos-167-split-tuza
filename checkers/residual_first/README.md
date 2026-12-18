@@ -43,7 +43,7 @@ It takes under a second on a laptop. The script exits non-zero on any difference
 
 ## The full replay
 
-`split15_replay.py` replays orders 12 to 15 and was not run for this release:
+`split15_replay.py` replays orders 12 to 15. It was not run for the release 1.5.0. It was run after the tag, on 18 December 2026, from the tagged sources on a Linux machine with `--jobs 10`: the stored lists at orders 12 and 13 were reproduced and no violation was found at orders 14 and 15 (wall times 5 s, 104 s, about 10 minutes and about 36 minutes).
 
 ```sh
 out=$(mktemp -d)
