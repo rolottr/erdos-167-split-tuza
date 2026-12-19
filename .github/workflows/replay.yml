@@ -16,7 +16,7 @@ jobs:
     if: >-
       github.event.repository.private == false &&
       (github.event_name == 'workflow_dispatch' ||
-       github.event.before == 'e86721424acbca3637706ab30df071ede544d887')
+       github.event.before == '8dcaedec6fcd667ffd80517be11c76f98b2e444f')
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     steps:

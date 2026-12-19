@@ -504,6 +504,8 @@ Allow several hours. CI uses one standard Linux runner with four workers and a 3
 
 The [full driver](checkers/residual_first/split15_replay.py) visits orders 12–15 in sequence because the deletion test uses the previous order. It compares the complete lists at 12 and 13, then searches every packing range at 14 and 15. The middle range starts below the violation threshold. The replay checks every shard's exit and hit count and compares level counts where the [published manifest](checkers/residual_first/residual_restricted_shards.tsv) records them. Callback visits include partial graphs and can repeat ancestors across shards.
 
+On 19 December 2026 the [first CI run](https://github.com/rolottr/erdos-167-split-tuza/actions/runs/50483819623) failed a traversal comparison at order 14. The driver and the recorded search used different pruning options. CI now runs [six additional searches for the traversal comparisons](checkers/residual_first/README.md#traversal-counts-in-ci) before the checks in the table. All 144 original residual runs and all 134 per-shard traversal comparisons remain required.
+
 This is one complete route through the [residual reduction](#the-residual-reduction). At order 12 it checks R(12) directly. The two historical programs for the stronger DBTL(12) census of 74,542,499,789 graphs are absent from this repository. The replay uses the first residual program only. It does not repeat the second program's waves, independently justify pruning or formalise the enumeration or the relabelling step in Lean. The unrestricted split-graph case remains open.
 
 ## Provenance and AI assistance

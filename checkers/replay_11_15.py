@@ -8,9 +8,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+from residual_first import split15_replay
+
 HERE = Path(__file__).resolve().parent
 RESIDUAL = HERE / "residual_first"
 BATCHES = {
+    (14, "three_counts"): (1, 0), (15, "three_counts"): (1, 0),
+    (14, "high_counts"): (4, 0),
     (12, "near"): (4, 21), (13, "near"): (4, 17),
     (14, "low"): (1, 0), (14, "three"): (1, 0), (14, "high"): (4, 0),
     (15, "low"): (1, 0), (15, "three"): (1, 0), (15, "high"): (128, 0),
@@ -36,6 +40,39 @@ def run(*args, expected=()):
             raise ValueError(f"missing or repeated result: {message}")
 
 
+def count_batches():
+    # The published traversal counters predate the final replay options.
+    for n in (14, 15):
+        yield n, "three_counts", [("", dict(MIN_R=3, MAX_R=3, STRONG_FAIL_ONLY=1,
+                                            DEGREE_AVERAGE=1))]
+    high = dict(WEAK_ONLY=1, MIN_R=4, PARTIAL_BUDGET=200)
+    yield 14, "high_counts", [(f"{i}/4", high) for i in range(4)]
+
+
+def references(manifest):
+    refs = {}
+    for n, label in ((14, "three_counts"), (15, "three_counts"),
+                     (14, "high_counts"), (15, "high")):
+        count, _ = BATCHES[n, label]
+        three = label == "three_counts"
+        bound, r = ("strong", "3") if three else ("weak", "4")
+        for row in manifest:
+            if (int(row["n"]), row["bound"], row["r_min"]) != (n, bound, r):
+                continue
+            i = int(row["residue"])
+            name = f"{n}-{label}-" + (f"{i}_{count}" if count > 1 else "")
+            cache = int(n == 15 and not three and i >= 25)
+            if (not 0 <= i < count or int(row["modulus"]) != count or name in refs
+                    or row["r_max"] != ("3" if three else "-")
+                    or int(row["precache"]) != cache or int(row["inherit"]) != 0
+                    or int(row["hits"]) != 0):
+                raise ValueError(f"inconsistent shard manifest: {name}")
+            refs[name] = row
+    if len(refs) != 1 + 1 + 4 + 128:
+        raise ValueError("incomplete shard manifest")
+    return refs
+
+
 def check_log(log, n, hits, reference):
     lines = log.read_text().splitlines()
     if not lines or lines[-1] != f"hits {hits}":
@@ -58,14 +95,12 @@ def check_log(log, n, hits, reference):
             if levels.get(i, (0, 0)) != want:
                 raise ValueError(f"{log}: level {i} got {levels.get(i)}, expected {want}")
     visits = sum(v for v, _ in levels.values())
-    print(f"{log.stem}: hits={hits} visits={visits}")
     return visits
 
 
-def audit_replay(out):
-    with (RESIDUAL / "residual_restricted_shards.tsv").open() as f:
-        manifest = list(csv.DictReader(f, delimiter="\t"))
+def audit_replay(out, refs):
     summary = []
+    matched = set()
     for (n, label), (count, expected) in BATCHES.items():
         visits = hits = 0
         scores = []
@@ -80,23 +115,38 @@ def audit_replay(out):
                         raise ValueError(f"{name}: unexpected record {line}")
                     scores.append(score)
             reference = None
-            if label in ("three", "high"):
-                bound, r = ("strong", "3") if label == "three" else ("weak", "4")
-                reference, = (row for row in manifest if row["bound"] == bound
-                              and int(row["n"]) == n and row["r_min"] == r
-                              and int(row["residue"]) == i and int(row["modulus"]) == count)
+            if label.endswith("_counts") or (n, label) == (15, "high"):
+                reference = refs[name]
+                matched.add(name)
             visits += check_log(out / (name + ".log"), n, len(records), reference)
             hits += len(records)
         if hits != expected:
             raise ValueError(f"{n} {label}: {hits} hits, expected {expected}")
-        coverage = {"low": "r ≤ 2", "three": "r = 3", "high": "r ≥ 4", "near": "all r"}[label]
+        group = label.removesuffix("_counts")
+        coverage = {"low": "r ≤ 2", "three": "r = 3", "high": "r ≥ 4", "near": "all r"}[group]
+        if label.endswith("_counts"):
+            coverage += ", additional traversal check"
         if label == "near":
             if max(scores) != {12: 31, 13: 37}[n]:
                 raise ValueError(f"unexpected maximum at order {n}")
             coverage += f", max m-r = {max(scores)}"
         summary.append(f"R({n}) ({coverage}): {count}/{count} runs, {visits:,} callback visits, "
                        f"{hits} records, 0 residual violations")
+    if matched != set(refs) or len(matched) != 134:
+        raise ValueError("unmatched traversal references")
+    summary.append(f"Matched all {len(matched)} traversal references at levels 9 through n.")
     return summary
+
+
+def run_batch(out, refs, n, label, options):
+    def validate(name, log, rows):
+        visits = check_log(log, n, len(rows), refs.get(name))
+        if label != "near" and rows:
+            raise ValueError(f"counterexample in {name}: {rows[0]}")
+        print(f"{name}: visits={visits} hits={len(rows)} "
+              f"manifest={'matched' if name in refs else 'no matching profile'}", flush=True)
+
+    split15_replay.check_batch(RESIDUAL / "check", out, 4, n, label, options, validate)
 
 
 def main():
@@ -123,13 +173,19 @@ def main():
         "residual census controls OK",
     ])
     summary = [f"### Exhaustive checks outside Lean at `{sha}`", ""]
-    for checker, counts in DENSE.items():
-        run(f"./{checker}/run_order.sh", "11", "4", expected=[counts, "-> OK"])
-        summary.append(f"- {counts}")
+    with (RESIDUAL / "residual_restricted_shards.tsv").open() as f:
+        manifest = list(csv.DictReader(f, delimiter="\t"))
+    refs = references(manifest)
     with tempfile.TemporaryDirectory() as output:
-        run(sys.executable, "-B", "residual_first/split15_replay.py",
-            "residual_first/check", output, "--jobs", "4")
-        summary.extend(f"- {line}" for line in audit_replay(Path(output)))
+        out = Path(output)
+        for batch in count_batches():
+            run_batch(out, refs, *batch)
+        for checker, counts in DENSE.items():
+            run(f"./{checker}/run_order.sh", "11", "4", expected=[counts, "-> OK"])
+            summary.append(f"- {counts}")
+        for batch in split15_replay.batches(manifest):
+            run_batch(out, refs, *batch)
+        summary.extend(f"- {line}" for line in audit_replay(out, refs))
     report = "\n".join(summary) + "\n\nREPLAY_11_15_OK\n"
     print(report)
     if "GITHUB_STEP_SUMMARY" in os.environ:

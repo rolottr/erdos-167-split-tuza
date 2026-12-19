@@ -51,3 +51,19 @@ python3 -B checkers/residual_first/split15_replay.py checkers/residual_first/che
 ```
 
 The author's recorded wall times are 5 s at order 12, 102 s at 13, 31 minutes at 14 and 27 minutes at 15, the last two with several workers.
+
+## Traversal counts in CI
+
+The [CI replay](../replay_11_15.py) uses the same batches as the standalone driver. It also checks the visited and surviving partial graphs at each level from 9 through the target order against `residual_restricted_shards.tsv`. A traversal count depends on which partial graphs the program prunes. Two searches can test the same statement and visit different numbers of partial graphs.
+
+The manifest records bounds, residues, parent caching and inheritance, but omits some pruning options. We reconstructed the following settings using the unchanged checker on short prefixes of the search. CI requires the full counts to match, including deeper levels. The original searches still run with their original settings.
+
+| Manifest rows | Commands for comparison with the manifest, from this directory |
+|---|---|
+| Strong, $r=3$, orders 14 and 15 | For each order `n`, run `A167_MIN_R=3 A167_MAX_R=3 A167_STRONG_FAIL_ONLY=1 A167_DEGREE_AVERAGE=1 ./check -q "$n"`. The standalone driver omits the degree-average bound. |
+| Weak, $r\ge 4$, order 14 | For each `i` from 0 through 3, run `A167_WEAK_ONLY=1 A167_MIN_R=4 A167_PARTIAL_BUDGET=200 ./check -q 14 "$i/4"`. The standalone driver uses a budget of 100 and several additional bounds. |
+| Weak, $r\ge 4$, order 15 | Use the driver's 128 classes directly. Classes 0–24 run without parent caching and 25–127 enable it. The default cache starts at level 12, after the initial split at level 11. |
+
+Start with no `A167_*` environment variables. The first two rows add six runs. For example, with $r=3$ at order 14 the default driver visits 70,656 graphs at level 9 and retains 6,583. Enabling the degree-average bound gives the manifest's 13,795 visits and 247 survivors. Both orders matched the $r=3$ rows through level 12 in the prefix test. At order 14 with $r\ge4$, all four classes matched through level 10 with the options above. The budget limits the search for a packing witness at internal nodes only.
+
+CI prints each shard's command, exit status, level counts and output before validating them. A missing level means zero visits. The totals sum callback invocations, including repeated ancestors before the split. The low-packing runs have no corresponding manifest rows. Every run at orders 14 and 15 must finish with zero hits.

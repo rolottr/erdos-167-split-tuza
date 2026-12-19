@@ -1,10 +1,13 @@
 """Lightweight tests of the replay harness. No graph enumeration."""
 
+import csv
+import io
 import os
 import shutil
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import replay_11_15 as replay
@@ -12,6 +15,12 @@ from residual_first import split15_replay
 
 
 class ReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with (replay.RESIDUAL / "residual_restricted_shards.tsv").open() as f:
+            cls.manifest = list(csv.DictReader(f, delimiter="\t"))
+        cls.refs = replay.references(cls.manifest)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -61,13 +70,64 @@ class ReplayTests(unittest.TestCase):
             ("echo hits 1 >&2", ValueError),
             ("echo hits 1 >&2\necho counterexample", ValueError),
         ]:
-            with self.assertRaises(error):
+            output = io.StringIO()
+            with redirect_stdout(output), self.assertRaises(error):
                 split15_replay.check_batch(self.fake("check", script), self.root, 1,
                                            15, "high", [("0/128", {})])
+            self.assertIn("15-high-0_128 exit=", output.getvalue())
+            self.assertIn("hits ", output.getvalue())
 
     def test_missing_shard(self):
         with self.assertRaises(FileNotFoundError):
-            replay.audit_replay(self.root)
+            replay.audit_replay(self.root, self.refs)
+
+    def test_traversal_options_and_coverage(self):
+        extra = {(n, label): opts for n, label, opts in replay.count_batches()}
+        full = {(n, label): opts for n, label, opts in split15_replay.batches(self.manifest)}
+        self.assertEqual(sum(map(len, full.values())), 144)
+        self.assertEqual(sum(map(len, extra.values())), 6)
+        self.assertEqual(set(full) | set(extra), set(replay.BATCHES))
+        for n in (14, 15):
+            three = dict(MIN_R=3, MAX_R=3, STRONG_FAIL_ONLY=1)
+            self.assertEqual(full[n, "three"], [("", three)])
+            self.assertEqual(extra[n, "three_counts"], [("", dict(three, DEGREE_AVERAGE=1))])
+            self.assertNotIn(f"{n}-three-", self.refs)
+            self.assertIn(f"{n}-three_counts-", self.refs)
+            self.assertEqual(full[n, "low"][0][1]["MAX_R"], 2)
+        for i, (res, opts) in enumerate(extra[14, "high_counts"]):
+            self.assertEqual(res, f"{i}/4")
+            self.assertEqual(opts, dict(WEAK_ONLY=1, MIN_R=4, PARTIAL_BUDGET=200))
+            self.assertNotIn(f"14-high-{i}_4", self.refs)
+            self.assertIn(f"14-high_counts-{i}_4", self.refs)
+        for n, count in ((14, 4), (15, 128)):
+            high = dict(full[n, "high"])
+            weak = dict(WEAK_ONLY=1, MIN_R=4, PREVIOUS_WEAK=1, DEGREE_AVERAGE=1,
+                        WATER=1, MATCH_EXTENSION=1, PARTIAL_BUDGET=100)
+            for i in range(count):
+                want = dict(weak, PARENT_CERT=1) if n == 15 and i >= 25 else weak
+                self.assertEqual(high[f"{i}/{count}"], want)
+
+    def test_manifest_integrity(self):
+        target = self.refs["15-high-25_128"]
+        others = [r for r in self.manifest if r is not target]
+        for bad in (others, self.manifest + [target], others + [dict(target, precache="0")],
+                    others + [dict(target, hits="1")]):
+            with self.assertRaises(ValueError):
+                replay.references(bad)
+
+    def test_original_traces(self):
+        log = self.root / "fixture.log"
+        for name, row in self.refs.items():
+            n = int(row["n"])
+            trace = "".join(f"level {i} {row[f'visit_{i}']} {row[f'pass_{i}']}\n"
+                            for i in range(9, n + 1) if int(row[f"visit_{i}"]))
+            log.write_text(trace + "hits 0\n")
+            total = sum(int(row[f"visit_{i}"]) for i in range(9, n + 1))
+            self.assertEqual(replay.check_log(log, n, 0, row), total, name)
+        # A zero-hit log from the default driver must still fail the TSV comparison.
+        log.write_text("level 9 70656 6583\nhits 0\n")
+        with self.assertRaisesRegex(ValueError, r"level 9 .*expected .*13795, 247"):
+            replay.check_log(log, 14, 0, self.refs["14-three_counts-"])
 
     def test_bad_archive(self):
         fetch = self.root / "fetch_nauty.sh"
