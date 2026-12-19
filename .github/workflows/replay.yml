@@ -1,0 +1,34 @@
+name: Exhaustive split graph checks 11-15
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/replay.yml]
+
+permissions:
+  contents: read
+
+concurrency: split-graph-replay
+
+jobs:
+  replay:
+    if: >-
+      github.event.repository.private == false &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.before == 'e86721424acbca3637706ab30df071ede544d887')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check source and test failure handling
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cc --version
+          c++ --version
+          python3 --version
+          python3 -B checkers/test_replay.py -v
+      - name: Build nauty and checkers, run controls and exhaust orders 11 through 15
+        run: python3 -B checkers/replay_11_15.py

@@ -431,6 +431,10 @@ The module has one public definition, `SatisfiesResidualCut`. `Erdos167Split/Res
 
 ## How to verify
 
+There are two separate checks. `./verify.sh` builds the Lean proofs through clique order 10 and runs the small program checks through 9. Use the [exhaustive replay for orders 11–15](#exhaustive-replay-for-orders-11-to-15) for the computer-assisted part.
+
+### Lean and small program checks
+
 Requirements: [elan](https://lean-lang.org/install/) (it installs Lean `v4.34.1` from `lean-toolchain`), `git`, `curl`, `make`, a C compiler (`cc`), a C++17 compiler (`c++`), `python3` (3.9 or later) and Python 3.10 or later (as `python3` or `python3.1x`, needed by `verify_tight.py`).
 
 ```sh
@@ -467,7 +471,7 @@ checkers/census_checker/run_order.sh 11 4          # about 9 minutes on 4 cores 
 
 Each prints its counts and ends in `OK`, or `MISMATCH` with a non-zero exit status.
 
-The two programs for the residual statement at orders 13, 14 and 15 are separate commands too (after `./verify.sh` or `checkers/fetch_nauty.sh`). Their small-order controls take seconds; the full runs at orders 13 to 15 are not repeated here and are described in the README of each program.
+The two residual programs also have separate small-order controls (after `./verify.sh` or `checkers/fetch_nauty.sh`). These take seconds.
 
 ```sh
 checkers/residual_first/controls.sh               # orders 9 and 10; prints two lines ending in "-> OK" and "residual census controls OK"
@@ -479,6 +483,28 @@ bash src/controls.sh nauty2_8_9                   # orders 5 to 9; prints nothin
 ```
 
 To rebuild the note: `tectonic paper/split_tuza_note.tex`.
+
+### Exhaustive replay for orders 11 to 15
+
+The [public workflow](https://github.com/rolottr/erdos-167-split-tuza/actions/workflows/replay.yml) records the source commit, commands, counts and completion status. Maintainers can select **Run workflow** on the desired branch. To repeat a run locally, check out its commit in a fresh clone and use the following command at the repository root. CI uses Ubuntu 24.04 with Git, Bash, curl, make, GCC, G++ and Python 3.10 or later.
+
+```sh
+python3 -B checkers/test_replay.py -v && python3 -B checkers/replay_11_15.py
+```
+
+Allow several hours. CI uses one standard Linux runner with four workers and a 330-minute timeout. The tests exercise failure handling with small fixtures. The replay then builds [nauty 2.8.9 from the checked archive](checkers/README.md#setup) and four checkers from source, runs the planted violations and reference comparisons, and regenerates the graphs. Recorded results serve only as comparison targets. Look for `REPLAY_11_15_OK` and a successful job. A timeout or a missing batch leaves the check incomplete.
+
+| Clique order | Search | Required result |
+|---:|---|---|
+| 11 | [All three DBTL programs](checkers/README.md), 28–55 edges, 4 callback, 32 graph6 and 32 census classes | Each counts 509,498,932 dense graphs, 0 violations and 5 positive equality cases. Callback and graph6 also check 6 zero cases. |
+| 12 | [Residual census](checkers/residual_first/README.md), 4 classes, $m-r\ge 30$ | 21 listed graphs with $b>2r$, maximum $m-r=31$, below the violation threshold 34 |
+| 13 | Same, 4 classes, $m-r\ge 36$ | 17 listed graphs, maximum 37, below 40 |
+| 14 | $r\le 2$, $r=3$, $r\ge 4$ in 1, 1 and 4 runs | No hits. The thresholds for $m-r$ are 46, 44 and 46. |
+| 15 | Same ranges in 1, 1 and 128 runs | No hits. The thresholds are 53, 51 and 53. |
+
+The [full driver](checkers/residual_first/split15_replay.py) visits orders 12–15 in sequence because the deletion test uses the previous order. It compares the complete lists at 12 and 13, then searches every packing range at 14 and 15. The middle range starts below the violation threshold. The replay checks every shard's exit and hit count and compares level counts where the [published manifest](checkers/residual_first/residual_restricted_shards.tsv) records them. Callback visits include partial graphs and can repeat ancestors across shards.
+
+This is one complete route through the [residual reduction](#the-residual-reduction). At order 12 it checks R(12) directly. The two historical programs for the stronger DBTL(12) census of 74,542,499,789 graphs are absent from this repository. The replay uses the first residual program only. It does not repeat the second program's waves, independently justify pruning or formalise the enumeration or the relabelling step in Lean. The unrestricted split-graph case remains open.
 
 ## Provenance and AI assistance
 

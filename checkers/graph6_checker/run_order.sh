@@ -24,12 +24,15 @@ if [ "$k" -le 1 ]; then
   printf 'SUMMARY total_read=0 dense=0 violations=0 tight=0 tight_nonzero=0 max_tau_bip=0 pack_nodes=0\nTAU_HIST\n' > "$out/c0.sum"
 else
   run_class() {  # $1 = class index
+    set -euo pipefail  # xargs starts a fresh shell
     local k=$2 range=$3 s=$4 out=$5 geng=$6 res=""
     [ "$s" -gt 1 ] && res="$1/$s"
     local fifo="$out/c$1.fifo"; mkfifo "$fifo"
     sha256 < "$fifo" > "$out/c$1.sha" &
+    local hash_pid=$!
     "$geng" -q "$k" "$range" $res | tee "$fifo" | ./dbtl_check -t > "$out/c$1.sum"
-    wait; rm -f "$fifo"
+    wait "$hash_pid"
+    rm -f "$fifo"
   }
   export -f run_class
   seq 0 $((s - 1)) | xargs -P "$jobs" -I{} bash -c "run_class {} $k $mmin:$C $s $out $GENG"
@@ -41,10 +44,16 @@ import re, sys, pathlib
 k, s, out, secs = int(sys.argv[1]), int(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4]
 here = pathlib.Path(".")
 tot = dict(dense=0, violations=0, tight=0, tight_nonzero=0); mx = 0; hist = {}; tights = []
-for f in sorted(out.glob("c*.sum")):
-    for line in f.read_text().splitlines():
+for c in range(s):
+    f = out / f"c{c}.sum"
+    lines = f.read_text().splitlines()
+    if sum(l.startswith("SUMMARY ") for l in lines) != 1 or sum(l.startswith("TAU_HIST") for l in lines) != 1:
+        sys.exit(f"incomplete summary: {f}")
+    for line in lines:
         if line.startswith("SUMMARY"):
             kv = dict(x.split("=") for x in line.split()[1:])
+            if kv["total_read"] != kv["dense"] or int(kv["violations"]):
+                sys.exit(f"unexpected counts in {f}: {line}")
             for key in tot: tot[key] += int(kv[key])
             mx = max(mx, int(kv["max_tau_bip"]))
         elif line.startswith("TAU_HIST"):

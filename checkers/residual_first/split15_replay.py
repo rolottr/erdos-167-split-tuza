@@ -24,9 +24,14 @@ def check_batch(binary, output, jobs, n, label, options):
         args = [binary, "-q", str(n)]
         if residue:
             args.append(residue)
+        flags = " ".join(f"A167_{k}={v}" for k, v in opts.items())
+        print(f"{name}: {flags} {' '.join(map(str, args))}", flush=True)
         result = subprocess.run(
-            args, env=env, capture_output=True, text=True, check=True
+            args, env=env, capture_output=True, text=True
         )
+        if result.returncode:
+            print(f"{name}: {result.stderr}", flush=True)
+            result.check_returncode()
         (output / (name + ".log")).write_text(result.stderr)
         (output / (name + ".g6")).write_text(result.stdout)
         rows = [line.split() for line in result.stdout.splitlines()]
@@ -93,7 +98,7 @@ def main():
                     opts["PARENT_CERT"] = 1
                 high.append((f"{row['residue']}/{row['modulus']}", opts))
         modulus = 4 if n == 14 else 128
-        if {s for s, _ in high} != {f"{i}/{modulus}" for i in range(modulus)}:
+        if len(high) != modulus or {s for s, _ in high} != {f"{i}/{modulus}" for i in range(modulus)}:
             raise ValueError(f"incomplete shard manifest at order {n}")
         check_batch(binary, args.output, args.jobs, n, "high", high)
 
